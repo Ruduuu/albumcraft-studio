@@ -1,5 +1,5 @@
 // Prompt-to-Asset Generator for AlbumCraft Studio
-// Supports 100% offline procedural SVG synthesis AND optional local Ollama / BYO-Key LLM SVG generation.
+// Synthesizes studio-grade editorial SVGs offline, or connects to local Ollama / custom LLM API.
 
 export interface GeneratedAssetResult {
   name: string;
@@ -43,27 +43,20 @@ export function saveAssistantConfig(cfg: AssistantConfig): void {
 }
 
 const COLOR_MAP: Record<string, { primary: string; secondary: string; text: string }> = {
-  gold: { primary: '#d4af37', secondary: '#f5d061', text: '#1a1008' },
-  royal: { primary: '#d4af37', secondary: '#4a148c', text: '#ffffff' },
-  crimson: { primary: '#8B0000', secondary: '#d4af37', text: '#f5d061' },
-  maroon: { primary: '#5c0a0a', secondary: '#d4af37', text: '#f5d061' },
-  red: { primary: '#c62828', secondary: '#ffd54f', text: '#ffffff' },
-  pink: { primary: '#ec407a', secondary: '#f8bbd0', text: '#ffffff' },
-  blush: { primary: '#f48fb1', secondary: '#fce4ec', text: '#880e4f' },
-  rose: { primary: '#e91e63', secondary: '#f8bbd0', text: '#ffffff' },
-  teal: { primary: '#00897b', secondary: '#80cbc4', text: '#ffffff' },
-  emerald: { primary: '#1b5e20', secondary: '#d4af37', text: '#f5d061' },
-  green: { primary: '#2e7d32', secondary: '#a5d6a7', text: '#ffffff' },
-  blue: { primary: '#1565c0', secondary: '#90caf9', text: '#ffffff' },
-  navy: { primary: '#0d2137', secondary: '#c9a84c', text: '#ffffff' },
-  purple: { primary: '#6a1b9a', secondary: '#ce93d8', text: '#ffffff' },
-  yellow: { primary: '#ffb300', secondary: '#fff59d', text: '#4a1c00' },
-  haldi: { primary: '#ffb300', secondary: '#ff6f00', text: '#4a1c00' },
-  orange: { primary: '#ef6c00', secondary: '#ffcc80', text: '#ffffff' },
-  pastel: { primary: '#f48fb1', secondary: '#80d8ff', text: '#37474f' },
-  sunset: { primary: '#ff7043', secondary: '#ffd54f', text: '#ffffff' },
-  black: { primary: '#121212', secondary: '#d4af37', text: '#f5d061' },
-  white: { primary: '#ffffff', secondary: '#d4af37', text: '#222222' },
+  gold: { primary: '#c5a467', secondary: '#e5c784', text: '#c5a467' },
+  champagne: { primary: '#c5a467', secondary: '#f1e5cd', text: '#c5a467' },
+  royal: { primary: '#c5a467', secondary: '#591824', text: '#f6efe4' },
+  crimson: { primary: '#7a1924', secondary: '#c5a467', text: '#f4d88c' },
+  maroon: { primary: '#5c1420', secondary: '#c5a467', text: '#f4d88c' },
+  blush: { primary: '#d49b9e', secondary: '#f1dfdf', text: '#7d4f52' },
+  rose: { primary: '#c97a7e', secondary: '#ebd1d2', text: '#6e3f43' },
+  sage: { primary: '#8a9685', secondary: '#dce5d8', text: '#3e4a3b' },
+  emerald: { primary: '#1d3930', secondary: '#c5a467', text: '#f3e5c8' },
+  terracotta: { primary: '#c67d63', secondary: '#ead6c8', text: '#5e3528' },
+  navy: { primary: '#151c24', secondary: '#c5a467', text: '#f5efe6' },
+  ivory: { primary: '#dfd3c3', secondary: '#c5a467', text: '#3a3028' },
+  black: { primary: '#181411', secondary: '#c5a467', text: '#f3e5c8' },
+  white: { primary: '#f5f2ed', secondary: '#c5a467', text: '#2b2520' },
 };
 
 function extractColors(prompt: string): { primary: string; secondary: string; text: string } {
@@ -71,8 +64,8 @@ function extractColors(prompt: string): { primary: string; secondary: string; te
   if (hexMatches && hexMatches.length >= 1) {
     return {
       primary: hexMatches[0],
-      secondary: hexMatches[1] || '#f5d061',
-      text: '#ffffff',
+      secondary: hexMatches[1] || '#c5a467',
+      text: hexMatches[0],
     };
   }
   const lower = prompt.toLowerCase();
@@ -88,19 +81,19 @@ function extractColors(prompt: string): { primary: string; secondary: string; te
 }
 
 function extractLabel(prompt: string): string {
-  const quoted = prompt.match(/["']([^"']{2,32})["']/);
-  if (quoted) return quoted[1];
+  const quoted = prompt.match(/["']([^"']{2,34})["']/);
+  if (quoted) return quoted[1].toUpperCase();
   const lower = prompt.toLowerCase();
   if (lower.includes('shubh vivah')) return 'SHUBH VIVAH';
-  if (lower.includes('save the date')) return 'Save the Date';
+  if (lower.includes('save the date')) return 'SAVE THE DATE';
   if (lower.includes('haldi')) return 'HALDI';
   if (lower.includes('mehndi')) return 'MEHNDI';
   if (lower.includes('sangeet')) return 'SANGEET';
-  if (lower.includes('birthday')) return 'Happy Birthday!';
-  if (lower.includes('baby')) return 'Welcome Little One';
-  if (lower.includes('engagement')) return 'Engaged';
-  if (lower.includes('wedding')) return 'Forever & Always';
-  return 'AlbumCraft';
+  if (lower.includes('birthday')) return 'CELEBRATION';
+  if (lower.includes('baby')) return 'WELCOME LITTLE ONE';
+  if (lower.includes('engagement')) return 'THE ENGAGEMENT';
+  if (lower.includes('wedding')) return 'FOREVER & ALWAYS';
+  return 'TIMELESS MEMORIES';
 }
 
 function escapeXml(str: string): string {
@@ -126,109 +119,91 @@ export function generateProceduralAsset(prompt: string): GeneratedAssetResult {
   const colors = extractColors(prompt);
   const label = escapeXml(extractLabel(prompt));
 
-  // 1. Mandala / Rangoli
   if (lower.includes('mandala') || lower.includes('rangoli')) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><circle cx="80" cy="80" r="68" fill="${colors.primary}" fill-opacity="0.16" stroke="${colors.primary}" stroke-width="2.2"/><circle cx="80" cy="80" r="52" fill="none" stroke="${colors.secondary}" stroke-width="1.8" stroke-dasharray="6 4"/><circle cx="80" cy="80" r="34" fill="none" stroke="${colors.primary}" stroke-width="1.6"/><path d="M80 12 L90 42 L80 56 L70 42 Z M80 148 L90 118 L80 104 L70 118 Z M12 80 L42 70 L56 80 L42 90 Z M148 80 L118 70 L104 80 L118 90 Z M32 32 L56 46 L56 56 L46 56 Z M128 32 L104 46 L104 56 L114 56 Z M32 128 L56 114 L56 104 L46 104 Z M128 128 L104 114 L104 104 L114 104 Z" fill="${colors.secondary}" fill-opacity="0.65" stroke="${colors.primary}" stroke-width="1.2"/><circle cx="80" cy="80" r="10" fill="${colors.primary}"/></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><g fill="none" stroke="${colors.primary}" stroke-width="0.95"><circle cx="80" cy="80" r="68"/><circle cx="80" cy="80" r="59" stroke-dasharray="1.5 3.5"/><circle cx="80" cy="80" r="46"/><circle cx="80" cy="80" r="28"/><circle cx="80" cy="80" r="10"/><path d="M80 12 Q89 38 80 54 Q71 38 80 12 Z M80 148 Q89 122 80 106 Q71 122 80 148 Z M12 80 Q38 71 54 80 Q38 89 12 80 Z M148 80 Q122 71 106 80 Q122 89 148 80 Z M32 32 Q54 46 62 62 Q46 54 32 32 Z M128 32 Q106 46 98 62 Q114 54 128 32 Z M32 128 Q54 114 62 98 Q46 106 32 128 Z M128 128 Q106 114 98 98 Q114 106 128 128 Z"/></g></svg>`;
     return {
-      name: 'Generated Mandala',
+      name: 'Fine Foil Mandala',
       svg,
       width: 240,
       height: 240,
       mode: 'offline-procedural',
-      explanation: `Created a symmetrical mandala in ${colors.primary} & ${colors.secondary}.`,
+      explanation: `Generated an intricate hairline mandala in ${colors.primary}.`,
     };
   }
 
-  // 2. Floral / Rose / Lotus / Bouquet
-  if (lower.includes('floral') || lower.includes('flower') || lower.includes('rose') || lower.includes('lotus') || lower.includes('bouquet')) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140"><ellipse cx="48" cy="78" rx="30" ry="13" transform="rotate(-24 48 78)" fill="#66bb6a" fill-opacity="0.85"/><ellipse cx="152" cy="78" rx="30" ry="13" transform="rotate(24 152 78)" fill="#81c784" fill-opacity="0.85"/><circle cx="68" cy="64" r="22" fill="${colors.secondary}"/><circle cx="132" cy="64" r="22" fill="${colors.secondary}"/><circle cx="100" cy="48" r="26" fill="${colors.primary}"/><circle cx="100" cy="48" r="12" fill="${colors.secondary}"/><circle cx="100" cy="88" r="16" fill="${colors.primary}" fill-opacity="0.75"/></svg>`;
+  if (lower.includes('floral') || lower.includes('flower') || lower.includes('rose') || lower.includes('botanical') || lower.includes('leaf')) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180"><g fill="none" stroke="${colors.primary}" stroke-width="1.15" stroke-linecap="round"><path d="M22 156 C32 96 68 48 138 22"/><path d="M50 94 C36 86 34 70 44 64 C54 72 54 84 50 94 Z" fill="${colors.primary}" fill-opacity="0.12"/><path d="M82 60 C74 44 80 30 92 30 C96 42 92 52 82 60 Z" fill="${colors.primary}" fill-opacity="0.12"/><path d="M64 88 C78 88 88 98 84 108 C72 108 66 99 64 88 Z" fill="${colors.secondary}" fill-opacity="0.18"/></g></svg>`;
     return {
-      name: 'Generated Floral Cluster',
+      name: 'Botanical Line Flourish',
       svg,
-      width: 250,
-      height: 175,
+      width: 210,
+      height: 230,
       mode: 'offline-procedural',
-      explanation: `Created a layered floral cluster using ${colors.primary} & ${colors.secondary}.`,
+      explanation: `Generated a fine-art botanical stem in ${colors.primary}.`,
     };
   }
 
-  // 3. Frame / Border / Arch
   if (lower.includes('frame') || lower.includes('border') || lower.includes('arch')) {
     const isArch = lower.includes('arch');
     const svg = isArch
-      ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 220"><path d="M16 208 L16 94 Q16 44 90 14 Q164 44 164 94 L164 208 Z" fill="none" stroke="${colors.primary}" stroke-width="4"/><path d="M26 198 L26 98 Q26 54 90 26 Q154 54 154 98 L154 198 Z" fill="none" stroke="${colors.secondary}" stroke-width="1.6"/></svg>`
-      : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260"><rect x="8" y="8" width="344" height="244" rx="10" fill="none" stroke="${colors.primary}" stroke-width="4"/><rect x="18" y="18" width="324" height="224" rx="6" fill="none" stroke="${colors.secondary}" stroke-width="1.5"/><circle cx="18" cy="18" r="6" fill="${colors.primary}"/><circle cx="342" cy="18" r="6" fill="${colors.primary}"/><circle cx="18" cy="242" r="6" fill="${colors.primary}"/><circle cx="342" cy="242" r="6" fill="${colors.primary}"/></svg>`;
+      ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200"><path d="M16 188 L16 86 C16 54 44 34 80 14 C116 34 144 54 144 86 L144 188 Z" fill="none" stroke="${colors.primary}" stroke-width="1.6"/><path d="M23 181 L23 89 C23 61 48 43 80 25 C112 43 137 61 137 89 L137 181 Z" fill="none" stroke="${colors.secondary}" stroke-width="0.7" stroke-opacity="0.7"/></svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250"><rect x="10" y="10" width="340" height="230" fill="none" stroke="${colors.primary}" stroke-width="1.4"/><rect x="18" y="18" width="324" height="214" fill="none" stroke="${colors.secondary}" stroke-width="0.6" stroke-opacity="0.7"/></svg>`;
     return {
-      name: isArch ? 'Generated Arch Frame' : 'Generated Ornate Frame',
+      name: isArch ? 'Architectural Arch Frame' : 'Gallery Hairline Frame',
       svg,
       width: isArch ? 220 : 360,
-      height: isArch ? 270 : 260,
+      height: isArch ? 275 : 250,
       mode: 'offline-procedural',
-      explanation: `Created a decorative ${isArch ? 'arch' : 'double-bordered'} frame in ${colors.primary}.`,
+      explanation: `Generated an editorial ${isArch ? 'palace arch' : 'double hairline'} frame in ${colors.primary}.`,
     };
   }
 
-  // 4. Birthday / Balloon / Confetti / Party
-  if (lower.includes('balloon') || lower.includes('birthday') || lower.includes('party') || lower.includes('confetti')) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160"><ellipse cx="52" cy="58" rx="22" ry="28" fill="${colors.primary}"/><ellipse cx="188" cy="58" rx="22" ry="28" fill="${colors.secondary}"/><rect x="34" y="96" width="172" height="44" rx="22" fill="${colors.primary}" stroke="${colors.secondary}" stroke-width="2.5"/><text x="120" y="124" fill="${colors.text}" font-family="Georgia, serif" font-weight="bold" font-size="18" text-anchor="middle">${label}</text><circle cx="98" cy="28" r="5" fill="#ffd740"/><circle cx="142" cy="28" r="5" fill="#40c4ff"/><circle cx="120" cy="18" r="6" fill="#ff5252"/></svg>`;
+  if (lower.includes('wash') || lower.includes('glow') || lower.includes('watercolor') || lower.includes('gradient')) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${colors.primary}" stop-opacity="0.42"/><stop offset="65%" stop-color="${colors.secondary}" stop-opacity="0.16"/><stop offset="100%" stop-color="${colors.secondary}" stop-opacity="0"/></radialGradient></defs><ellipse cx="160" cy="90" rx="146" ry="78" fill="url(#g1)"/></svg>`;
     return {
-      name: `Celebration: ${label}`,
-      svg,
-      width: 260,
-      height: 175,
-      mode: 'offline-procedural',
-      explanation: `Created a celebration graphic with balloons & "${label}" badge.`,
-    };
-  }
-
-  // 5. Brush Stroke / Splash / Gradient Background
-  if (lower.includes('brush') || lower.includes('splash') || lower.includes('watercolor') || lower.includes('gradient')) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 110"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${colors.primary}"/><stop offset="100%" stop-color="${colors.secondary}"/></linearGradient></defs><path d="M18 36 Q96 12 184 28 Q260 40 302 20 Q310 62 280 82 Q195 98 102 82 Q34 72 12 78 Z" fill="url(#g1)" fill-opacity="0.78"/></svg>`;
-    return {
-      name: 'Generated Watercolor Brush',
+      name: 'Ambient Watercolor Glow',
       svg,
       width: 320,
-      height: 110,
+      height: 180,
       mode: 'offline-procedural',
-      explanation: `Created a colorful gradient brush splash (${colors.primary} → ${colors.secondary}).`,
+      explanation: `Generated a soft translucent watercolor wash in ${colors.primary}.`,
     };
   }
 
-  // 6. Divider / Line
   if (lower.includes('divider') || lower.includes('line')) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 46"><line x1="12" y1="23" x2="128" y2="23" stroke="${colors.primary}" stroke-width="2.5"/><line x1="192" y1="23" x2="308" y2="23" stroke="${colors.primary}" stroke-width="2.5"/><polygon points="160,8 176,23 160,38 144,23" fill="${colors.secondary}" stroke="${colors.primary}" stroke-width="2"/></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 30"><line x1="12" y1="15" x2="144" y2="15" stroke="${colors.primary}" stroke-width="0.9"/><line x1="176" y1="15" x2="308" y2="15" stroke="${colors.primary}" stroke-width="0.9"/><polygon points="160,9 166,15 160,21 154,15" fill="none" stroke="${colors.primary}" stroke-width="1"/></svg>`;
     return {
-      name: 'Generated Ornate Divider',
+      name: 'Editorial Diamond Rule',
       svg,
-      width: 340,
-      height: 48,
+      width: 320,
+      height: 30,
       mode: 'offline-procedural',
-      explanation: `Created a decorative diamond divider in ${colors.primary}.`,
+      explanation: `Generated a minimal hairline divider in ${colors.primary}.`,
     };
   }
 
-  // 7. Heart / Love / Ring
-  if (lower.includes('heart') || lower.includes('love')) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 125"><path d="M70 110 C28 84 12 58 12 38 C12 20 26 8 42 8 C54 8 64 15 70 25 C76 15 86 8 98 8 C114 8 128 20 128 38 C128 58 112 84 70 110 Z" fill="${colors.primary}" stroke="${colors.secondary}" stroke-width="3"/></svg>`;
+  if (lower.includes('crest') || lower.includes('monogram') || lower.includes('seal')) {
+    const initials = label.slice(0, 7);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><circle cx="80" cy="80" r="62" fill="none" stroke="${colors.primary}" stroke-width="1"/><circle cx="80" cy="80" r="56" fill="none" stroke="${colors.secondary}" stroke-width="0.5" stroke-opacity="0.7"/><text x="80" y="86" fill="${colors.primary}" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="22" letter-spacing="2" text-anchor="middle">${initials}</text><text x="80" y="110" fill="${colors.primary}" font-family="Montserrat, sans-serif" font-size="8" letter-spacing="3" text-anchor="middle">2026</text></svg>`;
     return {
-      name: 'Generated Love Heart',
+      name: `Crest: ${initials}`,
       svg,
-      width: 140,
-      height: 125,
+      width: 180,
+      height: 180,
       mode: 'offline-procedural',
-      explanation: `Created a heart graphic in ${colors.primary} with ${colors.secondary} outline.`,
+      explanation: `Generated an editorial crest for "${initials}" in ${colors.primary}.`,
     };
   }
 
-  // Default: Stylized Ribbon / Badge with user's extracted label & palette
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 94"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${colors.primary}"/><stop offset="100%" stop-color="${colors.secondary}"/></linearGradient></defs><rect x="5" y="5" width="250" height="84" rx="42" fill="url(#bg)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2"/><rect x="11" y="11" width="238" height="72" rx="36" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1"/><text x="130" y="55" fill="${colors.text}" font-family="Georgia, serif" font-weight="bold" font-size="22" text-anchor="middle">${label}</text></svg>`;
+  // Default: Minimalist Editorial Typography Lockup Stamp
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 68"><line x1="18" y1="14" x2="262" y2="14" stroke="${colors.primary}" stroke-width="0.8"/><text x="140" y="41" fill="${colors.primary}" font-family="Cinzel, Cormorant Garamond, Georgia, serif" font-size="18" letter-spacing="4" text-anchor="middle">${label}</text><line x1="18" y1="53" x2="262" y2="53" stroke="${colors.primary}" stroke-width="0.8"/></svg>`;
   return {
-    name: `Badge: ${label}`,
+    name: `Stamp: ${label}`,
     svg,
-    width: 260,
-    height: 94,
+    width: 280,
+    height: 68,
     mode: 'offline-procedural',
-    explanation: `Created a custom styled badge ("${label}") in ${colors.primary} & ${colors.secondary}.`,
+    explanation: `Generated a clean editorial typography stamp ("${label}") in ${colors.primary}.`,
   };
 }
 
@@ -237,7 +212,7 @@ export async function generateAssetFromPrompt(
   config: AssistantConfig
 ): Promise<GeneratedAssetResult> {
   const systemInstruction =
-    'You are a graphic design SVG generator. Reply ONLY with a single clean <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">...</svg> graphic matching the user prompt. No markdown fences, no scripts.';
+    'You are a luxury print album graphic designer. Reply ONLY with a single minimalist, editorial <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">...</svg> (fine line art, thin foil geometry, or refined typography). No cartoons, no markdown fences, no scripts.';
 
   if (config.provider === 'ollama') {
     try {

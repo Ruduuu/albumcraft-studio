@@ -353,9 +353,15 @@ export function applyTemplateWithPhotos(
       cropWidth: photo.width > 0 ? cropW / photo.width : 1,
       cropHeight: photo.height > 0 ? cropH / photo.height : 1,
       filters: { ...DEFAULT_FILTERS },
-      shadow: { ...DEFAULT_SHADOW },
-      border: { ...DEFAULT_BORDER },
+      shadow: slot.shadow
+        ? { enabled: true, color: '#000000', blur: 14, offsetX: 0, offsetY: 6, opacity: 0.28 }
+        : { ...DEFAULT_SHADOW },
+      border:
+        slot.borderWidth && slot.borderWidth > 0
+          ? { enabled: true, color: slot.borderColor || '#ffffff', width: slot.borderWidth, style: 'solid' }
+          : { ...DEFAULT_BORDER },
       cornerRadius: slot.cornerRadius ?? 0,
+      maskShape: slot.shape === 'ellipse' ? 'circle' : slot.shape || 'rect',
       locked: false,
       visible: true,
       name: photo.name,
@@ -386,7 +392,7 @@ export function applyTemplateWithPhotos(
       fill: textSlot.fill || '#333333',
       stroke: '',
       strokeWidth: 0,
-      letterSpacing: 0,
+      letterSpacing: textSlot.letterSpacing ?? 0,
       lineHeight: 1.4,
       shadow: { ...DEFAULT_SHADOW },
       opacity: 1,

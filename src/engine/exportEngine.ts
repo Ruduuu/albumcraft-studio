@@ -6,6 +6,7 @@ import { jsPDF } from 'jspdf';
 import type React from 'react';
 import type { AlbumPage, AlbumProject, ExportOptions } from '../types/album';
 import { inchesToPixels, mmToPixels } from '../utils/helpers';
+import { traceMaskPath } from '../utils/maskPaths';
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -515,6 +516,15 @@ export async function renderPageOffscreen(
       try {
         const img = await getImage(el.src);
         const t = el.transform;
+        const w = t.width * scaleFactor;
+        const h = t.height * scaleFactor;
+        const gx = (t.x + bleedPx / scaleFactor) * scaleFactor;
+        const gy = (t.y + bleedPx / scaleFactor) * scaleFactor;
+        const isPolaroid = el.maskShape === 'polaroid';
+        const isShapedMask = el.maskShape === 'arch' || el.maskShape === 'circle' || el.maskShape === 'pill';
+        const padSide = isPolaroid ? Math.max(8 * scaleFactor, w * 0.045) : 0;
+        const padBottom = isPolaroid ? Math.max(24 * scaleFactor, h * 0.14) : 0;
+
         const crop =
           el.cropX > 0 || el.cropY > 0 || el.cropWidth < 1 || el.cropHeight < 1
             ? {
@@ -525,24 +535,59 @@ export async function renderPageOffscreen(
               }
             : undefined;
 
-        const konvaImg = new Konva.Image({
-          x: (t.x + bleedPx / scaleFactor) * scaleFactor,
-          y: (t.y + bleedPx / scaleFactor) * scaleFactor,
-          width: t.width * scaleFactor,
-          height: t.height * scaleFactor,
+        const group = new Konva.Group({
+          x: gx,
+          y: gy,
+          width: w,
+          height: h,
           rotation: t.rotation,
-          scaleX: el.flipX ? -t.scaleX : t.scaleX,
-          scaleY: el.flipY ? -t.scaleY : t.scaleY,
-          offsetX: el.flipX ? t.width * scaleFactor : 0,
-          offsetY: el.flipY ? t.height * scaleFactor : 0,
-          image: img,
-          crop,
           opacity: el.filters.opacity,
-          cornerRadius: el.cornerRadius * scaleFactor,
         });
 
-        // Apply shadow
-        if (el.shadow.enabled) {
+        if (isPolaroid) {
+          group.add(
+            new Konva.Rect({
+              x: 0,
+              y: 0,
+              width: w,
+              height: h,
+              fill: '#faf8f5',
+              cornerRadius: 2 * scaleFactor,
+              shadowEnabled: true,
+              shadowColor: '#000000',
+              shadowBlur: 18 * scaleFactor,
+              shadowOffsetX: 2 * scaleFactor,
+              shadowOffsetY: 6 * scaleFactor,
+              shadowOpacity: 0.28,
+            })
+          );
+        }
+
+        const innerW = Math.max(4, w - padSide * 2);
+        const innerH = Math.max(4, h - padSide - padBottom);
+        const clipGroup = new Konva.Group({
+          x: padSide,
+          y: padSide,
+          clipFunc: isShapedMask
+            ? (ctx) => traceMaskPath(ctx as unknown as Parameters<typeof traceMaskPath>[0], el.maskShape, w, h, el.cornerRadius * scaleFactor)
+            : undefined,
+        });
+
+        const konvaImg = new Konva.Image({
+          x: 0,
+          y: 0,
+          width: innerW,
+          height: innerH,
+          scaleX: el.flipX ? -1 : 1,
+          scaleY: el.flipY ? -1 : 1,
+          offsetX: el.flipX ? innerW : 0,
+          offsetY: el.flipY ? innerH : 0,
+          image: img,
+          crop,
+          cornerRadius: !isShapedMask && !isPolaroid ? el.cornerRadius * scaleFactor : 0,
+        });
+
+        if (!isShapedMask && !isPolaroid && el.shadow.enabled) {
           konvaImg.shadowColor(el.shadow.color);
           konvaImg.shadowBlur(el.shadow.blur * scaleFactor);
           konvaImg.shadowOffsetX(el.shadow.offsetX * scaleFactor);
@@ -550,14 +595,12 @@ export async function renderPageOffscreen(
           konvaImg.shadowOpacity(el.shadow.opacity);
         }
 
-        // Apply border (stroke)
-        if (el.border.enabled) {
+        if (!isShapedMask && el.border.enabled) {
           konvaImg.strokeEnabled(true);
           konvaImg.stroke(el.border.color);
           konvaImg.strokeWidth(el.border.width * scaleFactor);
         }
 
-        // Apply basic filters via Konva filters
         const activeFilters: Parameters<Konva.Image['filters']>[0] = [];
         if (el.filters.brightness !== 0 || el.filters.contrast !== 0) {
           activeFilters.push(Konva.Filters.Brighten, Konva.Filters.Contrast);
@@ -578,7 +621,23 @@ export async function renderPageOffscreen(
           konvaImg.filters(activeFilters);
         }
 
-        layer.add(konvaImg);
+        clipGroup.add(konvaImg);
+        group.add(clipGroup);
+
+        if (isShapedMask && el.border.enabled) {
+          group.add(
+            new Konva.Shape({
+              sceneFunc: (ctx, shape) => {
+                traceMaskPath(ctx as unknown as Parameters<typeof traceMaskPath>[0], el.maskShape, w, h, el.cornerRadius * scaleFactor);
+                ctx.fillStrokeShape(shape);
+              },
+              stroke: el.border.color,
+              strokeWidth: el.border.width * scaleFactor,
+            })
+          );
+        }
+
+        layer.add(group);
       } catch {
         // If image fails to load, draw a placeholder rectangle
         const placeholder = new Konva.Rect({

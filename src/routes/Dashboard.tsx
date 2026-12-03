@@ -712,27 +712,28 @@ export default function Dashboard() {
         }}
       >
         {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginRight: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginRight: 16 }}>
           <div
             style={{
               width: 36,
               height: 36,
-              borderRadius: 8,
-              background: 'linear-gradient(135deg, #1a1008, #3d2a0a)',
-              border: '1px solid var(--accent-primary)',
+              borderRadius: 9,
+              background: 'linear-gradient(145deg, #1b1916, #2d261a)',
+              border: '1px solid rgba(201, 168, 76, 0.5)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              boxShadow: '0 2px 10px rgba(0, 0, 0, 0.35)',
             }}
           >
-            <Camera size={18} color="var(--accent-primary)" />
+            <Camera size={17} color="var(--accent-primary)" />
           </div>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1 }}>
+            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.1, letterSpacing: '-0.01em' }}>
               AlbumCraft
             </div>
-            <div style={{ fontSize: 10, color: 'var(--accent-primary)', fontWeight: 600, letterSpacing: '0.1em', lineHeight: 1 }}>
-              STUDIO
+            <div style={{ fontSize: 9.5, color: 'var(--accent-primary)', fontWeight: 600, letterSpacing: '0.18em', lineHeight: 1.1 }}>
+              PRO STUDIO
             </div>
           </div>
         </div>

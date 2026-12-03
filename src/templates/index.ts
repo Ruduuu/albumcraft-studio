@@ -1,5 +1,6 @@
 import type { AlbumTemplate, AlbumCategory } from '../types/album';
 import { EXTRA_TEMPLATES } from './extraTemplates';
+import { FLAGSHIP_EDITORIAL_TEMPLATES } from './flagshipEditorialTemplates';
 import { enrichTemplateWithCanvaDesign } from './templateEnricher';
 
 const BASE_TEMPLATES: AlbumTemplate[] = [
@@ -2089,9 +2090,10 @@ export function deleteCustomTemplate(id: string): AlbumTemplate[] {
   return updated;
 }
 
-export const TEMPLATES: AlbumTemplate[] = [...BASE_TEMPLATES, ...EXTRA_TEMPLATES].map((t, i) =>
-  enrichTemplateWithCanvaDesign(t, i)
-);
+export const TEMPLATES: AlbumTemplate[] = [
+  ...FLAGSHIP_EDITORIAL_TEMPLATES,
+  ...[...BASE_TEMPLATES, ...EXTRA_TEMPLATES].map((t, i) => enrichTemplateWithCanvaDesign(t, i)),
+];
 
 export const getAllTemplates = (): AlbumTemplate[] => [...TEMPLATES, ...getCustomTemplates()];
 

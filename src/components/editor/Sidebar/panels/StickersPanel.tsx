@@ -41,7 +41,7 @@ export default function StickersPanel() {
           />
           <input
             className="input-field"
-            placeholder="Search stickers & badges..."
+            placeholder="Search seals, crests & stamps..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{ paddingLeft: 28, paddingRight: searchQuery ? 26 : 10, fontSize: 12 }}
@@ -67,9 +67,9 @@ export default function StickersPanel() {
       </div>
 
       <div style={{ padding: 10, overflowY: 'auto', flex: 1 }}>
-        <div className="sidebar-label">Stickers & Celebration Badges ({stickerAssets.length})</div>
+        <div className="sidebar-label">Seals, Monograms & Stamps ({stickerAssets.length})</div>
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 10 }}>
-          {['all', 'badges', 'wedding', 'indian', 'birthday', 'baby'].map((c) => (
+          {['all', 'badges', 'wedding', 'indian'].map((c) => (
             <button
               key={c}
               onClick={() => setCat(c)}

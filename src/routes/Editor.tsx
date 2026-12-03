@@ -12,6 +12,7 @@ import TopToolbar from '../components/editor/Toolbar/TopToolbar';
 import PageNavigator from '../components/editor/PageNavigator';
 import RightSidebar from '../components/editor/Sidebar/RightSidebar';
 import ContextMenu from '../components/ui/ContextMenu';
+import FloatingElementBar from '../components/editor/FloatingElementBar';
 import type { SidebarPanel } from '../types/album';
 import {
   Layers,
@@ -207,6 +208,7 @@ export default function Editor() {
 
         {/* Center Canvas */}
         <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
+          <FloatingElementBar />
           <AlbumCanvas stageRef={stageRef} />
         </div>
 

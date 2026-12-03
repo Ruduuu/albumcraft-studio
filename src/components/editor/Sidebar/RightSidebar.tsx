@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useEditorStore } from '../../../store/editorStore';
 import { useProjectStore } from '../../../store/projectStore';
-import type { CanvasElement, ImageElement, TextElement, ShapeElement } from '../../../types/album';
+import type { CanvasElement, ImageElement, PhotoMaskShape, TextElement, ShapeElement } from '../../../types/album';
 import { NumberInput, Slider, ColorPicker, Toggle } from '../../ui/Controls';
 import { checkPrintResolution, inchesToPixels } from '../../../utils/helpers';
 import {
@@ -200,7 +200,28 @@ function ImagePropertyPanel({ el }: { el: ImageElement }) {
         />
       </Section>
 
-      <Section title="Appearance">
+      <Section title="Frame Shape & Appearance">
+        <div style={{ marginBottom: 10 }}>
+          <span className="prop-label" style={{ display: 'block', marginBottom: 6 }}>Mask Shape</span>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4 }}>
+            {(['rect', 'arch', 'circle', 'pill', 'polaroid'] as PhotoMaskShape[]).map((shape) => (
+              <button
+                key={shape}
+                className={`btn-ghost ${(el.maskShape || 'rect') === shape ? 'active' : ''}`}
+                style={{
+                  padding: '5px 2px',
+                  fontSize: 9,
+                  justifyContent: 'center',
+                  textTransform: 'capitalize',
+                  border: '1px solid var(--border-default)',
+                }}
+                onClick={() => update({ maskShape: shape })}
+              >
+                {shape}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="prop-row" style={{ marginBottom: 8 }}>
           <span className="prop-label">Opacity</span>
           <Slider
@@ -490,7 +511,7 @@ function TextPropertyPanel({ el }: { el: TextElement }) {
         </div>
       </Section>
 
-      <Section title="Appearance">
+      <Section title="Color & Opacity">
         <div className="prop-row" style={{ marginBottom: 8 }}>
           <ColorPicker
             label="Color"
@@ -602,7 +623,7 @@ function ShapePropertyPanel({ el }: { el: ShapeElement }) {
           <NumberInput value={Math.round(el.transform.height)} min={1} onChange={(v) => update({ transform: { ...el.transform, height: v } })} />
         </div>
       </Section>
-      <Section title="Appearance">
+      <Section title="Shape Appearance">
         <div className="prop-row" style={{ marginBottom: 8 }}>
           <ColorPicker label="Fill" value={el.fill} onChange={(c) => update({ fill: c })} />
         </div>

@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --bg-primary: #0f0f0f;
-  --bg-secondary: #1a1a1a;
-  --bg-tertiary: #242424;
-  --bg-panel: #1e1e1e;
-  --bg-hover: #2a2a2a;
-  --bg-active: #333333;
-  --border-subtle: #2d2d2d;
-  --border-default: #3d3d3d;
-  --text-primary: #f0f0f0;
-  --text-secondary: #a0a0a0;
-  --text-muted: #666666;
+  --bg-primary: #111113;
+  --bg-secondary: #18181b;
+  --bg-tertiary: #222226;
+  --bg-panel: #161618;
+  --bg-hover: #27272b;
+  --bg-active: #303036;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: rgba(255, 255, 255, 0.14);
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
   --accent-primary: #c9a84c;
-  --accent-hover: #d4b563;
-  --accent-muted: rgba(201, 168, 76, 0.15);
+  --accent-hover: #d7b863;
+  --accent-muted: rgba(201, 168, 76, 0.14);
   --accent-blue: #4c8ecf;
   --success: #4caf50;
   --warning: #ff9800;
@@ -33,7 +33,7 @@ html, body, #root {
   overflow: hidden;
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 

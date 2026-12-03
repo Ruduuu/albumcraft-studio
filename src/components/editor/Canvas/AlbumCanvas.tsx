@@ -9,6 +9,8 @@ import {
   Star,
   Transformer,
   Line,
+  Group,
+  Shape,
 } from 'react-konva';
 import Konva from 'konva';
 import { useEditorStore } from '../../../store/editorStore';
@@ -22,6 +24,7 @@ import type {
   BackgroundElement,
 } from '../../../types/album';
 import { inchesToPixels, mmToPixels } from '../../../utils/helpers';
+import { traceMaskPath } from '../../../utils/maskPaths';
 
 const CANVAS_PADDING = 60;
 
@@ -41,27 +44,32 @@ function useImage(src: string): [HTMLImageElement | null] {
   return [img];
 }
 
-// Individual image element renderer
+// Individual image element renderer (supports arch, circle, pill, polaroid, and rect masks)
 function ImageNode({
   el,
   isSelected,
   onSelect,
   onChange,
   stageScale,
+  onDragSnap,
+  onClearSnap,
 }: {
   el: ImageElement;
   isSelected: boolean;
   onSelect: (id: string, multi: boolean) => void;
   onChange: (id: string, updates: Partial<ImageElement>) => void;
   stageScale: number;
+  onDragSnap: (x: number, y: number, w: number, h: number) => { x: number; y: number };
+  onClearSnap: () => void;
 }) {
   const [img] = useImage(el.src);
+  const groupRef = useRef<Konva.Group>(null);
   const nodeRef = useRef<Konva.Image>(null);
   const trRef = useRef<Konva.Transformer>(null);
 
   useEffect(() => {
-    if (isSelected && trRef.current && nodeRef.current) {
-      trRef.current.nodes([nodeRef.current]);
+    if (isSelected && trRef.current && groupRef.current) {
+      trRef.current.nodes([groupRef.current]);
       trRef.current.getLayer()?.batchDraw();
     }
   }, [isSelected]);
@@ -85,6 +93,13 @@ function ImageNode({
 
   if (!img) return null;
 
+  const w = el.transform.width;
+  const h = el.transform.height;
+  const isPolaroid = el.maskShape === 'polaroid';
+  const isShapedMask = el.maskShape === 'arch' || el.maskShape === 'circle' || el.maskShape === 'pill';
+  const padSide = isPolaroid ? Math.max(8, w * 0.045) : 0;
+  const padBottom = isPolaroid ? Math.max(24, h * 0.14) : 0;
+
   const crop =
     el.cropX > 0 || el.cropY > 0 || el.cropWidth < 1 || el.cropHeight < 1
       ? {
@@ -97,30 +112,15 @@ function ImageNode({
 
   return (
     <>
-      <KonvaImage
-        ref={nodeRef}
+      <Group
+        ref={groupRef}
         id={el.id}
         x={el.transform.x}
         y={el.transform.y}
-        width={el.transform.width}
-        height={el.transform.height}
+        width={w}
+        height={h}
         rotation={el.transform.rotation}
-        scaleX={el.flipX ? -el.transform.scaleX : el.transform.scaleX}
-        scaleY={el.flipY ? -el.transform.scaleY : el.transform.scaleY}
-        offsetX={el.flipX ? el.transform.width : 0}
-        offsetY={el.flipY ? el.transform.height : 0}
-        image={img}
-        crop={crop}
         opacity={el.filters.opacity}
-        cornerRadius={el.cornerRadius}
-        shadowEnabled={el.shadow.enabled}
-        shadowColor={el.shadow.color}
-        shadowBlur={el.shadow.blur}
-        shadowOffsetX={el.shadow.offsetX}
-        shadowOffsetY={el.shadow.offsetY}
-        shadowOpacity={el.shadow.opacity}
-        stroke={el.border.enabled ? el.border.color : undefined}
-        strokeWidth={el.border.enabled ? el.border.width : 0}
         draggable={!el.locked}
         visible={el.visible}
         onClick={(e) => {
@@ -131,7 +131,13 @@ function ImageNode({
           e.cancelBubble = true;
           onSelect(el.id, false);
         }}
+        onDragMove={(e) => {
+          const snapped = onDragSnap(e.target.x(), e.target.y(), w, h);
+          e.target.x(snapped.x);
+          e.target.y(snapped.y);
+        }}
         onDragEnd={(e) => {
+          onClearSnap();
           onChange(el.id, {
             transform: {
               ...el.transform,
@@ -141,15 +147,15 @@ function ImageNode({
           });
         }}
         onTransformEnd={() => {
-          const node = nodeRef.current;
+          const node = groupRef.current;
           if (!node) return;
           onChange(el.id, {
             transform: {
               ...el.transform,
               x: node.x(),
               y: node.y(),
-              width: Math.abs(node.width() * node.scaleX()),
-              height: Math.abs(node.height() * node.scaleY()),
+              width: Math.max(12, Math.abs(w * node.scaleX())),
+              height: Math.max(12, Math.abs(h * node.scaleY())),
               rotation: node.rotation(),
               scaleX: 1,
               scaleY: 1,
@@ -158,22 +164,87 @@ function ImageNode({
           node.scaleX(1);
           node.scaleY(1);
         }}
-        filters={hasFilters ? [Konva.Filters.Brighten, Konva.Filters.Contrast, Konva.Filters.HSV] : []}
-        brightness={el.filters.brightness}
-        contrast={el.filters.contrast * 100}
-        saturation={el.filters.saturation}
-        hue={el.filters.hue}
-      />
+      >
+        {/* Drop shadow backing for shaped/polaroid frames */}
+        {isPolaroid && (
+          <Rect
+            x={0}
+            y={0}
+            width={w}
+            height={h}
+            fill="#faf8f5"
+            cornerRadius={2}
+            shadowEnabled
+            shadowColor="#000000"
+            shadowBlur={18}
+            shadowOffsetX={2}
+            shadowOffsetY={6}
+            shadowOpacity={0.28}
+          />
+        )}
+
+        {/* Inner clipped image */}
+        <Group
+          x={padSide}
+          y={padSide}
+          clipFunc={
+            isShapedMask
+              ? (ctx) => traceMaskPath(ctx as unknown as Parameters<typeof traceMaskPath>[0], el.maskShape, w, h, el.cornerRadius)
+              : undefined
+          }
+        >
+          <KonvaImage
+            ref={nodeRef}
+            x={0}
+            y={0}
+            width={Math.max(4, w - padSide * 2)}
+            height={Math.max(4, h - padSide - padBottom)}
+            scaleX={el.flipX ? -1 : 1}
+            scaleY={el.flipY ? -1 : 1}
+            offsetX={el.flipX ? Math.max(4, w - padSide * 2) : 0}
+            offsetY={el.flipY ? Math.max(4, h - padSide - padBottom) : 0}
+            image={img}
+            crop={crop}
+            cornerRadius={!isShapedMask && !isPolaroid ? el.cornerRadius : 0}
+            shadowEnabled={!isShapedMask && !isPolaroid && el.shadow.enabled}
+            shadowColor={el.shadow.color}
+            shadowBlur={el.shadow.blur}
+            shadowOffsetX={el.shadow.offsetX}
+            shadowOffsetY={el.shadow.offsetY}
+            shadowOpacity={el.shadow.opacity}
+            stroke={!isShapedMask && el.border.enabled ? el.border.color : undefined}
+            strokeWidth={!isShapedMask && el.border.enabled ? el.border.width : 0}
+            filters={hasFilters ? [Konva.Filters.Brighten, Konva.Filters.Contrast, Konva.Filters.HSV] : []}
+            brightness={el.filters.brightness}
+            contrast={el.filters.contrast * 100}
+            saturation={el.filters.saturation}
+            hue={el.filters.hue}
+          />
+        </Group>
+
+        {/* Shaped mask hairline border */}
+        {isShapedMask && el.border.enabled && (
+          <Shape
+            listening={false}
+            sceneFunc={(ctx, shape) => {
+              traceMaskPath(ctx as unknown as Parameters<typeof traceMaskPath>[0], el.maskShape, w, h, el.cornerRadius);
+              ctx.fillStrokeShape(shape);
+            }}
+            stroke={el.border.color}
+            strokeWidth={el.border.width}
+          />
+        )}
+      </Group>
       {isSelected && (
         <Transformer
           ref={trRef}
           rotateEnabled
           keepRatio={false}
-          borderStroke="#c9a84c"
+          borderStroke="#c5a467"
           borderStrokeWidth={1.5 / stageScale}
           anchorSize={8 / stageScale}
           anchorCornerRadius={2}
-          anchorStroke="#c9a84c"
+          anchorStroke="#c5a467"
           anchorFill="#fff"
           rotateAnchorOffset={20 / stageScale}
           padding={2 / stageScale}
@@ -499,6 +570,7 @@ export default function AlbumCanvas({ stageRef }: AlbumCanvasProps) {
   const historyStore = useHistoryStore();
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerSize, setContainerSize] = useState({ width: 800, height: 600 });
+  const [snapLines, setSnapLines] = useState<{ x: number | null; y: number | null }>({ x: null, y: null });
 
   const { editorState, currentPageData } = editorStore;
   const { zoom, selectedIds, stageOffset } = editorState;
@@ -511,6 +583,46 @@ export default function AlbumCanvas({ stageRef }: AlbumCanvasProps) {
   const canvasHeight = dimensions
     ? inchesToPixels(dimensions.heightInches, 96)
     : 800;
+
+  const isSpread = Boolean(
+    currentProject?.isSpreadMode || (dimensions && dimensions.widthInches >= dimensions.heightInches * 1.8)
+  );
+
+  const onDragSnap = useCallback(
+    (x: number, y: number, w: number, h: number) => {
+      const THRESHOLD = 7;
+      let nextX = x;
+      let nextY = y;
+      let guideX: number | null = null;
+      let guideY: number | null = null;
+
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      const centerTargetsX = [canvasWidth / 2, isSpread ? canvasWidth * 0.25 : null, isSpread ? canvasWidth * 0.75 : null].filter(
+        (v): v is number => v !== null
+      );
+
+      for (const tx of centerTargetsX) {
+        if (Math.abs(cx - tx) < THRESHOLD) {
+          nextX = tx - w / 2;
+          guideX = tx;
+          break;
+        }
+      }
+      if (Math.abs(cy - canvasHeight / 2) < THRESHOLD) {
+        nextY = canvasHeight / 2 - h / 2;
+        guideY = canvasHeight / 2;
+      }
+
+      setSnapLines({ x: guideX, y: guideY });
+      return { x: nextX, y: nextY };
+    },
+    [canvasWidth, canvasHeight, isSpread]
+  );
+
+  const onClearSnap = useCallback(() => {
+    setSnapLines({ x: null, y: null });
+  }, []);
 
   // Observe container size
   useEffect(() => {
@@ -758,6 +870,8 @@ export default function AlbumCanvas({ stageRef }: AlbumCanvasProps) {
                   onSelect={onSelect}
                   onChange={onChangeImage}
                   stageScale={stageScale}
+                  onDragSnap={onDragSnap}
+                  onClearSnap={onClearSnap}
                 />
               );
             }
@@ -825,12 +939,53 @@ export default function AlbumCanvas({ stageRef }: AlbumCanvasProps) {
               />
             );
           })()}
-          {editorState.showGuides && (currentProject?.isSpreadMode || (dimensions && dimensions.widthInches >= dimensions.heightInches * 1.8)) && (
+          {isSpread && (
+            <>
+              {/* Realistic lay-flat flush-mount album book spine crease shadow */}
+              <Rect
+                x={canvasWidth / 2 - 22}
+                y={0}
+                width={22}
+                height={canvasHeight}
+                fillLinearGradientStartPoint={{ x: 0, y: 0 }}
+                fillLinearGradientEndPoint={{ x: 22, y: 0 }}
+                fillLinearGradientColorStops={[0, 'rgba(0,0,0,0)', 1, 'rgba(0,0,0,0.16)']}
+                listening={false}
+              />
+              <Rect
+                x={canvasWidth / 2}
+                y={0}
+                width={22}
+                height={canvasHeight}
+                fillLinearGradientStartPoint={{ x: 0, y: 0 }}
+                fillLinearGradientEndPoint={{ x: 22, y: 0 }}
+                fillLinearGradientColorStops={[0, 'rgba(0,0,0,0.14)', 1, 'rgba(0,0,0,0)']}
+                listening={false}
+              />
+            </>
+          )}
+          {editorState.showGuides && isSpread && (
             <Line
               points={[canvasWidth / 2, 0, canvasWidth / 2, canvasHeight]}
-              stroke="rgba(201,168,76,0.7)"
+              stroke="rgba(197,164,103,0.75)"
+              strokeWidth={1.2 / stageScale}
+              dash={[6 / stageScale, 5 / stageScale]}
+              listening={false}
+            />
+          )}
+          {snapLines.x !== null && (
+            <Line
+              points={[snapLines.x, 0, snapLines.x, canvasHeight]}
+              stroke="#e5b84b"
               strokeWidth={1.5 / stageScale}
-              dash={[8 / stageScale, 6 / stageScale]}
+              listening={false}
+            />
+          )}
+          {snapLines.y !== null && (
+            <Line
+              points={[0, snapLines.y, canvasWidth, snapLines.y]}
+              stroke="#e5b84b"
+              strokeWidth={1.5 / stageScale}
               listening={false}
             />
           )}

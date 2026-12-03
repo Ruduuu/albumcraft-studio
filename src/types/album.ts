@@ -53,6 +53,8 @@ export interface Border {
   style: 'solid' | 'dashed' | 'dotted';
 }
 
+export type PhotoMaskShape = 'rect' | 'arch' | 'circle' | 'pill' | 'polaroid';
+
 export interface ImageElement {
   id: string;
   type: 'image';
@@ -67,6 +69,7 @@ export interface ImageElement {
   shadow: Shadow;
   border: Border;
   cornerRadius: number;
+  maskShape?: PhotoMaskShape;
   locked: boolean;
   visible: boolean;
   name: string;
@@ -186,9 +189,12 @@ export interface TemplatePhotoSlot {
   width: number;
   height: number;
   cornerRadius?: number;
-  shape?: 'rect' | 'ellipse';
+  shape?: 'rect' | 'ellipse' | 'arch' | 'circle' | 'pill' | 'polaroid';
   rotation?: number;
   label?: string;
+  borderColor?: string;
+  borderWidth?: number;
+  shadow?: boolean;
 }
 
 export interface TemplateTextSlot {
@@ -203,6 +209,7 @@ export interface TemplateTextSlot {
   fontStyle: string;
   fill: string;
   align: 'left' | 'center' | 'right';
+  letterSpacing?: number;
 }
 
 export interface TemplateBackground {

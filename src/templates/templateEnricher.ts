@@ -180,7 +180,7 @@ function isDarkHex(hex: string): boolean {
 }
 
 export function enrichTemplateWithCanvaDesign(template: AlbumTemplate, index: number): AlbumTemplate {
-  if (template.tags.includes('saved')) return template;
+  if (template.tags.includes('saved') || template.id.startsWith('flag-')) return template;
 
   const theme = EDITORIAL_THEMES[template.category] || EDITORIAL_THEMES.custom;
   const gradient = template.background.gradient || theme.gradients[index % theme.gradients.length];

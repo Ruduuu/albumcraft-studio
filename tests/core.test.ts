@@ -112,10 +112,10 @@ export async function runCoreTests(): Promise<void> {
   assert.ok(badErrors.length >= 3, `Expected >= 3 invalid export errors, got ${badErrors.length}`);
 
   // 5. Asset Library & Search Verification
-  assert.ok(ALL_ASSETS.length >= 45, `Expected >= 45 assets, got ${ALL_ASSETS.length}`);
+  assert.ok(ALL_ASSETS.length >= 40, `Expected >= 40 assets, got ${ALL_ASSETS.length}`);
   assert.ok(searchAssets('mandala').length >= 1, 'Search for mandala failed');
   assert.ok(searchAssets('floral').length >= 2, 'Search for floral failed');
-  assert.ok(searchAssets('birthday').length >= 3, 'Search for birthday failed');
+  assert.ok(searchAssets('editorial').length >= 3, 'Search for editorial failed');
 
   // 6. Procedural Prompt-to-Asset Verification
   const p1 = generateProceduralAsset('Royal crimson & gold mandala');
@@ -124,8 +124,18 @@ export async function runCoreTests(): Promise<void> {
   assert.ok(p2.svg.includes('<svg'));
   assert.equal(sanitizeSvg('<svg><script>alert(1)</script><circle/></svg>')?.includes('<script>'), false);
 
-  // 7. Canva-style Template Enrichment & Normalized Crop Verification
-  assert.ok(templates.every((t) => t.decorations.length > 0 && Boolean(t.background.gradient)), 'All templates should have colorful gradients and decorations');
+  // 7. Flagship 2026 Editorial Templates & Normalized Crop Verification
+  assert.ok(templates.some((t) => t.id === 'flag-wed-arch-spread'), 'Expected flagship arch spread template');
+  const flagship = templates.filter((t) => t.id.startsWith('flag-'));
+  assert.ok(flagship.length >= 10, `Expected >= 10 flagship templates, got ${flagship.length}`);
+  assert.ok(
+    flagship.some((t) => t.photoSlots.some((s) => s.shape === 'arch' || s.shape === 'pill' || s.shape === 'polaroid')),
+    'Expected modern mask shapes (arch/pill/polaroid) in flagship templates'
+  );
+  assert.ok(
+    templates.filter((t) => !t.id.startsWith('flag-')).every((t) => t.decorations.length > 0 && Boolean(t.background.gradient)),
+    'Enriched base templates should have balanced gradients and decorations'
+  );
   const firstAutoPage = generateAutoLayout(samplePhotos, mockProject, templates, {
     style: 'balanced',
     photosPerPage: 2,
