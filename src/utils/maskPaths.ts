@@ -51,3 +51,9 @@ export function getMaskClipRadius(shape: PhotoMaskShape | undefined, cornerRadiu
   if (cornerRadius > 0) return `${Math.min(12, cornerRadius / 2)}px`;
   return '1px';
 }
+
+export function createDarkroomSlotDataUrl(slotIndex: number): string {
+  const label = `PHOTO ${String(slotIndex + 1).padStart(2, '0')}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect fill="#232327" width="480" height="360"/><g fill="none" stroke="#c5a467" stroke-opacity="0.32" stroke-width="1.2"><path d="M18 42 L18 18 L42 18"/><path d="M438 18 L462 18 L462 42"/><path d="M18 318 L18 342 L42 342"/><path d="M438 342 L462 342 L462 318"/><circle cx="240" cy="168" r="18" stroke-opacity="0.22"/><line x1="228" y1="168" x2="252" y2="168" stroke-opacity="0.22"/><line x1="240" y1="156" x2="240" y2="180" stroke-opacity="0.22"/></g><text x="240" y="212" fill="#9a9a9f" font-family="Montserrat, sans-serif" font-size="11" letter-spacing="3" text-anchor="middle">${label}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}

@@ -25,15 +25,13 @@ function loadCustomAssets(): CustomAsset[] {
 
 const ASSET_CATEGORIES: Array<{ id: AssetCategory | 'all'; label: string }> = [
   { id: 'all', label: 'All' },
-  { id: 'indian', label: 'Indian' },
-  { id: 'floral', label: 'Floral' },
-  { id: 'wedding', label: 'Wedding' },
+  { id: 'wedding', label: 'Editorial' },
+  { id: 'floral', label: 'Botanical' },
+  { id: 'indian', label: 'Indian Foil' },
   { id: 'frames', label: 'Frames' },
-  { id: 'birthday', label: 'Birthday' },
-  { id: 'baby', label: 'Baby' },
-  { id: 'brushes', label: 'Brushes' },
-  { id: 'dividers', label: 'Dividers' },
-  { id: 'badges', label: 'Badges' },
+  { id: 'brushes', label: 'Light Leaks' },
+  { id: 'dividers', label: 'Rules' },
+  { id: 'badges', label: 'Crests' },
 ];
 
 export default function ElementsPanel() {
@@ -113,7 +111,7 @@ export default function ElementsPanel() {
           />
           <input
             className="input-field"
-            placeholder="Search mandala, floral, gold, birthday..."
+            placeholder="Search foil, botanical, mandala, frame..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{ paddingLeft: 28, paddingRight: searchQuery ? 26 : 10, fontSize: 12 }}

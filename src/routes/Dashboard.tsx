@@ -4,7 +4,7 @@ import {
   Camera, Plus, Folder, Clock, Search,
   Grid3X3, Trash2, Copy, Edit2, Settings, Upload,
   BookOpen, X, Check,
-  MoreVertical, HardDrive,
+  MoreVertical, HardDrive, User,
 } from 'lucide-react';
 import { useProjectStore, loadProjectById } from '../store/projectStore';
 import { fetchProjectById, getRecoverySnapshot, clearRecoverySnapshot } from '../utils/storage';
@@ -19,35 +19,20 @@ import {
 } from '../utils/helpers';
 import type { AlbumCategory, AlbumDimensions, AlbumProject, AlbumTemplate } from '../types/album';
 
-// ─── Category colors ─────────────────────────────────────────────────────────
+// ─── Bookcloth neutral card gradients ────────────────────────────────────────
 const CATEGORY_GRADIENTS: Partial<Record<AlbumCategory, string>> = {
-  wedding: 'linear-gradient(135deg, #2d1b4e 0%, #6b2d6b 100%)',
-  prewedding: 'linear-gradient(135deg, #1a0a2e 0%, #9c3a8e 100%)',
-  engagement: 'linear-gradient(135deg, #2d1a0e 0%, #8B3a0e 100%)',
-  birthday: 'linear-gradient(135deg, #1e2a4a 0%, #c0392b 100%)',
-  halfSaree: 'linear-gradient(135deg, #2d0a2d 0%, #8B0066 100%)',
-  saree: 'linear-gradient(135deg, #2d0a0a 0%, #8B0000 100%)',
-  baby: 'linear-gradient(135deg, #2a1a2e 0%, #ad1457 100%)',
-  maternity: 'linear-gradient(135deg, #1a2e1a 0%, #2e7d32 100%)',
-  traditional: 'linear-gradient(135deg, #2a1a0d 0%, #c77c08 100%)',
-  fashion: 'linear-gradient(135deg, #1a1a1a 0%, #424242 100%)',
-  outdoor: 'linear-gradient(135deg, #0d1b2a 0%, #1565c0 100%)',
-  custom: 'linear-gradient(135deg, #1a1a2e 0%, #d4af37 100%)',
-};
-
-const CATEGORY_ICONS: Record<AlbumCategory, string> = {
-  wedding: '💍',
-  prewedding: '💑',
-  engagement: '💍',
-  birthday: '🎂',
-  halfSaree: '🪷',
-  saree: '🌺',
-  baby: '👶',
-  maternity: '🌸',
-  traditional: '🕌',
-  fashion: '📸',
-  outdoor: '🌿',
-  custom: '⭐',
+  wedding: 'linear-gradient(145deg, #1b1917 0%, #2c2722 100%)',
+  prewedding: 'linear-gradient(145deg, #161a20 0%, #262e38 100%)',
+  engagement: 'linear-gradient(145deg, #14211c 0%, #20362e 100%)',
+  birthday: 'linear-gradient(145deg, #1f1b18 0%, #312a25 100%)',
+  halfSaree: 'linear-gradient(145deg, #28131b 0%, #3f1d2b 100%)',
+  saree: 'linear-gradient(145deg, #2b1216 0%, #441b21 100%)',
+  baby: 'linear-gradient(145deg, #201e1c 0%, #322e2b 100%)',
+  maternity: 'linear-gradient(145deg, #211a1d 0%, #34292e 100%)',
+  traditional: 'linear-gradient(145deg, #261a12 0%, #3d2a1c 100%)',
+  fashion: 'linear-gradient(145deg, #141416 0%, #242428 100%)',
+  outdoor: 'linear-gradient(145deg, #151f1b 0%, #23332c 100%)',
+  custom: 'linear-gradient(145deg, #19191d 0%, #292930 100%)',
 };
 
 // ─── Create Album Modal ───────────────────────────────────────────────────────
@@ -201,21 +186,19 @@ function CreateAlbumModal({ onClose, onCreated, preSelectedTemplate }: CreateAlb
                     key={cat}
                     onClick={() => setCategory(cat)}
                     style={{
-                      padding: '8px 4px',
+                      padding: '9px 6px',
                       borderRadius: 6,
-                      border: `1.5px solid ${category === cat ? 'var(--accent-primary)' : 'var(--border-default)'}`,
+                      border: `1px solid ${category === cat ? 'var(--accent-primary)' : 'var(--border-default)'}`,
                       background: category === cat ? 'var(--accent-muted)' : 'var(--bg-secondary)',
                       color: category === cat ? 'var(--accent-primary)' : 'var(--text-secondary)',
                       cursor: 'pointer',
                       fontSize: 11,
-                      fontWeight: 500,
+                      fontWeight: category === cat ? 600 : 500,
                       display: 'flex',
-                      flexDirection: 'column',
                       alignItems: 'center',
-                      gap: 3,
+                      justifyContent: 'center',
                     }}
                   >
-                    <span style={{ fontSize: 16 }}>{CATEGORY_ICONS[cat]}</span>
                     <span style={{ lineHeight: 1.2, textAlign: 'center' }}>
                       {CATEGORY_NAMES[cat]}
                     </span>
@@ -457,16 +440,19 @@ function ProjectCard({
             </div>
           </>
         )}
-        {/* Category icon */}
         <div
           style={{
             position: 'absolute',
             bottom: 8,
-            left: 8,
-            fontSize: 18,
+            left: 10,
+            fontSize: 9,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: 'rgba(201,168,76,0.85)',
+            fontWeight: 600,
           }}
         >
-          {CATEGORY_ICONS[project.category]}
+          {CATEGORY_NAMES[project.category] || project.category}
         </div>
       </div>
 
@@ -493,8 +479,8 @@ function ProjectCard({
           </span>
         </div>
         {project.clientName && (
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
-            👤 {project.clientName}
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+            <User size={11} /> {project.clientName}
           </div>
         )}
       </div>
@@ -956,7 +942,7 @@ export default function Dashboard() {
                       {template.style}
                     </span>
                     <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>
-                      {template.photoCount} 📷
+                      {template.photoCount} {template.photoCount === 1 ? 'frame' : 'frames'}
                     </span>
                   </div>
                 </div>

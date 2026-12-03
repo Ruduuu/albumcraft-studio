@@ -2,7 +2,6 @@ import type { AlbumCategory, AlbumTemplate, TemplateBackground, TemplateDecorati
 
 interface EditorialTheme {
   gradients: Array<NonNullable<TemplateBackground['gradient']>>;
-  ornamentIds: string[];
   accentColors: string[];
   lightTextColor: string;
   darkTextColor: string;
@@ -13,130 +12,120 @@ interface EditorialTheme {
 const EDITORIAL_THEMES: Record<AlbumCategory, EditorialTheme> = {
   wedding: {
     gradients: [
-      { type: 'linear', stops: [{ offset: 0, color: '#f8f3eb' }, { offset: 1, color: '#eee4d5' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#171311' }, { offset: 1, color: '#29221d' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#fbf3f2' }, { offset: 1, color: '#f1dfdf' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#380e16' }, { offset: 1, color: '#591824' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f7f4ee' }, { offset: 1, color: '#ece6dc' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#141312' }, { offset: 1, color: '#201d1b' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#faf7f4' }, { offset: 1, color: '#efe8e2' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#261116' }, { offset: 1, color: '#3b1b22' }] },
     ],
-    ornamentIds: ['flr-botanical-corner', 'flr-fine-eucalyptus', 'bdg-wax-seal', 'flr-golden-wreath', 'div-editorial-line'],
-    accentColors: ['#c5a467', '#b8898d', '#d8be8f'],
-    lightTextColor: '#f6efe4',
-    darkTextColor: '#2d241e',
+    accentColors: ['#c5a467', '#b59d88', '#8d8378'],
+    lightTextColor: '#f5efe6',
+    darkTextColor: '#26211d',
     displayFont: 'Cormorant Garamond',
     subFont: 'Montserrat',
   },
   prewedding: {
     gradients: [
-      { type: 'linear', stops: [{ offset: 0, color: '#f7ede5' }, { offset: 1, color: '#ead6c8' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#151c24' }, { offset: 1, color: '#263442' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#fcf5f4' }, { offset: 1, color: '#f4e1df' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f5efe8' }, { offset: 1, color: '#e8ddd2' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#14191f' }, { offset: 1, color: '#222b35' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f8f3f0' }, { offset: 1, color: '#ece0da' }] },
     ],
-    ornamentIds: ['flr-watercolor-blush', 'flr-rose-lineart', 'ph-heart-thin', 'div-editorial-line'],
-    accentColors: ['#c67d63', '#c5a467', '#d49b9e'],
-    lightTextColor: '#f7f1ea',
-    darkTextColor: '#362721',
+    accentColors: ['#b98d77', '#c5a467', '#9b8d84'],
+    lightTextColor: '#f6f1ea',
+    darkTextColor: '#2e241f',
     displayFont: 'Italiana',
     subFont: 'Plus Jakarta Sans',
   },
   engagement: {
     gradients: [
-      { type: 'linear', stops: [{ offset: 0, color: '#10211c' }, { offset: 1, color: '#1d3930' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#faf6ef' }, { offset: 1, color: '#ede3d2' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#251423' }, { offset: 1, color: '#3f213b' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#121d19' }, { offset: 1, color: '#1b2e28' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f8f5ef' }, { offset: 1, color: '#ebe4d6' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#1e161d' }, { offset: 1, color: '#30222e' }] },
     ],
-    ornamentIds: ['ph-diamond-duotone', 'ph-ring-duotone', 'flr-golden-wreath', 'bdg-wax-seal'],
-    accentColors: ['#c5a467', '#9ab8d3', '#d49b9e'],
+    accentColors: ['#c5a467', '#96a59e', '#c0a3a6'],
     lightTextColor: '#f5efe6',
-    darkTextColor: '#222b26',
+    darkTextColor: '#212723',
     displayFont: 'Playfair Display',
     subFont: 'Montserrat',
   },
   birthday: {
     gradients: [
-      { type: 'linear', stops: [{ offset: 0, color: '#fcf6f0' }, { offset: 1, color: '#f6e4d6' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#17192b' }, { offset: 1, color: '#272c4a' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#fff4ef' }, { offset: 1, color: '#fce0d4' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f9f5f0' }, { offset: 1, color: '#eee5da' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#161822' }, { offset: 1, color: '#232636' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f7f1ec' }, { offset: 1, color: '#ebe0d6' }] },
     ],
-    ornamentIds: ['ph-confetti-duotone', 'ph-cake-duotone', 'ph-crown-duotone', 'flr-watercolor-blush'],
-    accentColors: ['#c67d63', '#c5a467', '#d49b9e'],
-    lightTextColor: '#faf5f0',
-    darkTextColor: '#3a2822',
+    accentColors: ['#b8927c', '#c5a467', '#9b8a82'],
+    lightTextColor: '#f8f4ee',
+    darkTextColor: '#2e2521',
     displayFont: 'Playfair Display',
     subFont: 'Plus Jakarta Sans',
   },
   halfSaree: {
     gradients: [
-      { type: 'linear', stops: [{ offset: 0, color: '#420d22' }, { offset: 1, color: '#6b1637' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#0e2920' }, { offset: 1, color: '#194738' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#fbf4e4' }, { offset: 1, color: '#f3e1bc' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#330e1d' }, { offset: 1, color: '#4f162d' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#0f241c' }, { offset: 1, color: '#18392d' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f9f3e6' }, { offset: 1, color: '#ede0c7' }] },
     ],
-    ornamentIds: ['ind-lotus-line', 'ind-marigold-toran', 'ind-mandala-gold', 'ph-flower-lotus-duotone'],
-    accentColors: ['#c5a467', '#d49b9e', '#e6a23c'],
-    lightTextColor: '#f9f1e2',
-    darkTextColor: '#3b1822',
+    accentColors: ['#c5a467', '#c2989a', '#b89457'],
+    lightTextColor: '#f8efe0',
+    darkTextColor: '#331720',
     displayFont: 'Cinzel',
     subFont: 'Cormorant Garamond',
   },
   saree: {
     gradients: [
-      { type: 'linear', stops: [{ offset: 0, color: '#3b0b13' }, { offset: 1, color: '#631421' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#0c241b' }, { offset: 1, color: '#174232' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#faf3ec' }, { offset: 1, color: '#efe0d2' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#2e0b12' }, { offset: 1, color: '#4b131e' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#0e2119' }, { offset: 1, color: '#173629' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f8f2eb' }, { offset: 1, color: '#ebe0d4' }] },
     ],
-    ornamentIds: ['ind-arch-mughal', 'ind-paisley-gold', 'ind-lotus-line', 'ind-mandala-gold'],
-    accentColors: ['#c5a467', '#c97a7e', '#e6a23c'],
-    lightTextColor: '#f8efe2',
-    darkTextColor: '#3a1419',
+    accentColors: ['#c5a467', '#b98386', '#b89457'],
+    lightTextColor: '#f7eee0',
+    darkTextColor: '#331519',
     displayFont: 'Cormorant Garamond',
     subFont: 'Cinzel',
   },
   baby: {
     gradients: [
-      { type: 'linear', stops: [{ offset: 0, color: '#f9f4ef' }, { offset: 1, color: '#efe3d9' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#f1f6fa' }, { offset: 1, color: '#e1ecf4' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#f4f7f2' }, { offset: 1, color: '#e4ebe0' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f8f5f1' }, { offset: 1, color: '#ede6dd' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f3f6f8' }, { offset: 1, color: '#e5ebf0' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f4f6f2' }, { offset: 1, color: '#e6eae2' }] },
     ],
-    ornamentIds: ['baby-rainbow-pastel', 'ph-moon-stars-duotone', 'ph-cloud-moon-duotone', 'ph-baby-duotone'],
-    accentColors: ['#d49b9e', '#9ab8d3', '#b8cbb8'],
+    accentColors: ['#b8a59e', '#9ba8b4', '#9aa89b'],
     lightTextColor: '#ffffff',
-    darkTextColor: '#4a403a',
+    darkTextColor: '#3f3833',
     displayFont: 'Lora',
     subFont: 'Plus Jakarta Sans',
   },
   maternity: {
     gradients: [
-      { type: 'linear', stops: [{ offset: 0, color: '#fbf3ee' }, { offset: 1, color: '#f2dfd6' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#f4eef7' }, { offset: 1, color: '#e7dced' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#1d1822' }, { offset: 1, color: '#33283b' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f9f4ef' }, { offset: 1, color: '#ede1d8' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f5f1f6' }, { offset: 1, color: '#e9e1ec' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#1b171f' }, { offset: 1, color: '#2b2432' }] },
     ],
-    ornamentIds: ['flr-watercolor-blush', 'flr-fine-eucalyptus', 'ph-feather-duotone', 'flr-rose-lineart'],
-    accentColors: ['#d49b9e', '#c5a467', '#b8a99a'],
-    lightTextColor: '#f7f0f4',
-    darkTextColor: '#453437',
-    displayFont: 'Great Vibes',
+    accentColors: ['#bfa1a3', '#c5a467', '#a89c91'],
+    lightTextColor: '#f6eff3',
+    darkTextColor: '#3a2d30',
+    displayFont: 'Cormorant Garamond',
     subFont: 'Montserrat',
   },
   traditional: {
     gradients: [
-      { type: 'linear', stops: [{ offset: 0, color: '#360a0e' }, { offset: 1, color: '#5c1218' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#24180b' }, { offset: 1, color: '#422c14' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#112614' }, { offset: 1, color: '#1f4525' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#2b0b0f' }, { offset: 1, color: '#471219' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#1f160d' }, { offset: 1, color: '#332415' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#112114' }, { offset: 1, color: '#1c3621' }] },
     ],
-    ornamentIds: ['ind-mandala-gold', 'ind-arch-mughal', 'ind-marigold-toran', 'ind-lotus-line'],
-    accentColors: ['#c5a467', '#e6a23c', '#c97a7e'],
-    lightTextColor: '#f7ead2',
-    darkTextColor: '#361212',
+    accentColors: ['#c5a467', '#b89457', '#ba8c8e'],
+    lightTextColor: '#f6ead4',
+    darkTextColor: '#2f1313',
     displayFont: 'Cinzel',
     subFont: 'Cormorant Garamond',
   },
   fashion: {
     gradients: [
-      { type: 'linear', stops: [{ offset: 0, color: '#111114' }, { offset: 1, color: '#212026' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#f5f3ef' }, { offset: 1, color: '#e7e2da' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#1c1816' }, { offset: 1, color: '#312924' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#101012' }, { offset: 1, color: '#1b1b20' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f5f3ef' }, { offset: 1, color: '#e8e4dc' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#181615' }, { offset: 1, color: '#272320' }] },
     ],
-    ornamentIds: ['ph-film-strip-thin', 'ph-frame-corners-thin', 'div-editorial-line', 'ph-aperture-thin'],
-    accentColors: ['#c5a467', '#9e978e', '#d8be8f'],
+    accentColors: ['#c5a467', '#8f8982', '#d2bc92'],
     lightTextColor: '#f4f1ec',
     darkTextColor: '#191817',
     displayFont: 'Italiana',
@@ -144,26 +133,24 @@ const EDITORIAL_THEMES: Record<AlbumCategory, EditorialTheme> = {
   },
   outdoor: {
     gradients: [
-      { type: 'linear', stops: [{ offset: 0, color: '#eff3ed' }, { offset: 1, color: '#dde5da' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#11221e' }, { offset: 1, color: '#1f3d35' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#edf4f6' }, { offset: 1, color: '#dae7eb' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f1f3ef' }, { offset: 1, color: '#e2e6de' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#121f1c' }, { offset: 1, color: '#1d322d' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#eff3f5' }, { offset: 1, color: '#dfe7ea' }] },
     ],
-    ornamentIds: ['flr-watercolor-sage', 'flr-fine-eucalyptus', 'ph-sun-horizon-duotone', 'ph-mountains-duotone'],
-    accentColors: ['#6c7d6b', '#5c8d89', '#c5a467'],
-    lightTextColor: '#eef3ef',
-    darkTextColor: '#25332a',
+    accentColors: ['#778576', '#6b8582', '#b89d6d'],
+    lightTextColor: '#eef2ee',
+    darkTextColor: '#242e27',
     displayFont: 'Lora',
     subFont: 'Plus Jakarta Sans',
   },
   custom: {
     gradients: [
-      { type: 'linear', stops: [{ offset: 0, color: '#f8f5f0' }, { offset: 1, color: '#ece5db' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#16161d' }, { offset: 1, color: '#272736' }] },
-      { type: 'linear', stops: [{ offset: 0, color: '#eef3f5' }, { offset: 1, color: '#dce6ea' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#f7f5f1' }, { offset: 1, color: '#eae5dd' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#151519' }, { offset: 1, color: '#222229' }] },
+      { type: 'linear', stops: [{ offset: 0, color: '#eff2f4' }, { offset: 1, color: '#e0e6e9' }] },
     ],
-    ornamentIds: ['flr-botanical-corner', 'frm-kraft-tape', 'div-editorial-line', 'ph-sparkle-thin'],
-    accentColors: ['#c5a467', '#6c7d6b', '#c67d63'],
-    lightTextColor: '#f5f2ed',
+    accentColors: ['#c5a467', '#788477', '#b88976'],
+    lightTextColor: '#f4f2ee',
     darkTextColor: '#242220',
     displayFont: 'Cormorant Garamond',
     subFont: 'Plus Jakarta Sans',
@@ -191,40 +178,21 @@ export function enrichTemplateWithCanvaDesign(template: AlbumTemplate, index: nu
 
   const decorations: TemplateDecoration[] = [...(template.decorations || [])];
 
+  // Clean subtle museum gallery hairline (no clunky corner clipart stickers)
   if (decorations.length === 0) {
     decorations.push({
       id: `${template.id}-hairline`,
       type: 'shape',
       shapeType: 'rect',
-      x: 2,
-      y: 2.5,
-      width: 96,
-      height: 95,
+      x: 1.5,
+      y: 2,
+      width: 97,
+      height: 96,
       fill: 'transparent',
       stroke: accent,
-      strokeWidth: 0.9,
-      opacity: darkBg ? 0.35 : 0.45,
-      cornerRadius: 4,
-    });
-  }
-
-  if (!decorations.some((d) => d.type === 'ornament')) {
-    const ornamentId = theme.ornamentIds[index % theme.ornamentIds.length];
-    const placements = [
-      { x: 2, y: 3, w: 12, h: 17 },
-      { x: 85, y: 78, w: 12, h: 18 },
-      { x: 85, y: 3, w: 12, h: 17 },
-    ];
-    const p = placements[index % placements.length];
-    decorations.push({
-      id: `${template.id}-orn1`,
-      type: 'ornament',
-      assetId: ornamentId,
-      x: p.x,
-      y: p.y,
-      width: p.w,
-      height: p.h,
-      opacity: 0.85,
+      strokeWidth: 0.65,
+      opacity: darkBg ? 0.24 : 0.32,
+      cornerRadius: 0,
     });
   }
 
@@ -232,6 +200,7 @@ export function enrichTemplateWithCanvaDesign(template: AlbumTemplate, index: nu
     ...slot,
     fontFamily: sIdx === 0 ? theme.displayFont : theme.subFont,
     fill: textColor,
+    letterSpacing: slot.letterSpacing ?? (sIdx === 0 ? 1 : 3),
   }));
 
   return {

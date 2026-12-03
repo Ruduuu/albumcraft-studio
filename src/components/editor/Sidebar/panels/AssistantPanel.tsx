@@ -21,11 +21,11 @@ interface ChatMessage {
 
 const EXAMPLE_PROMPTS = [
   'Royal crimson & gold mandala',
-  'Blush pink floral rose bouquet',
-  'Gold "Save the Date" wedding badge',
-  'Colorful birthday balloon "Happy Birthday!"',
-  'Teal & gold watercolor brush splash',
-  'Mughal gold arch frame',
+  'Fine botanical rose line art',
+  'Gold "Save the Date" wedding crest',
+  'Minimal champagne "Chapter One" folio stamp',
+  'Golden hour light leak studio wash',
+  'Palace gold arch frame outline',
 ];
 
 const CUSTOM_ASSETS_KEY = 'albumcraft_custom_assets';

@@ -11,7 +11,7 @@ function getBackgroundCss(template: AlbumTemplate): string {
   if (g && g.stops.length >= 2) {
     return `linear-gradient(135deg, ${g.stops.map((s) => `${s.color} ${Math.round(s.offset * 100)}%`).join(', ')})`;
   }
-  return template.background.fill || template.previewColor || '#f5efe6';
+  return template.background.fill || template.previewColor || '#f7f4ee';
 }
 
 function isDarkHex(hex: string): boolean {
@@ -24,27 +24,25 @@ function isDarkHex(hex: string): boolean {
 }
 
 /**
- * Generates an editorial neutral photographic mat gradient (no cartoon illustrations)
- * calibrated to harmonize with the spread background tone.
+ * Neutral darkroom photographic placeholder wells calibrated to print paper luminance.
  */
-function getStudioMatGradient(bgColor: string, idx: number): string {
-  const dark = isDarkHex(bgColor);
-  const lightMats = [
-    'linear-gradient(155deg, #d7cec4 0%, #bfb3a4 52%, #a89989 100%)',
-    'linear-gradient(155deg, #cfc7be 0%, #b5aaa0 52%, #9a8d82 100%)',
-    'linear-gradient(155deg, #ddd4ca 0%, #c6b9ab 52%, #b0a191 100%)',
+function getDarkroomWellFill(darkBg: boolean, idx: number): string {
+  if (darkBg) {
+    const darkShades = [
+      'linear-gradient(155deg, #2b2b30 0%, #202024 100%)',
+      'linear-gradient(155deg, #27272b 0%, #1c1c20 100%)',
+    ];
+    return darkShades[idx % darkShades.length];
+  }
+  const lightShades = [
+    'linear-gradient(155deg, #2d2d31 0%, #212125 100%)',
+    'linear-gradient(155deg, #343439 0%, #252529 100%)',
   ];
-  const darkMats = [
-    'linear-gradient(155deg, #32302d 0%, #262421 52%, #1c1a18 100%)',
-    'linear-gradient(155deg, #3a3631 0%, #2b2824 52%, #201d1a 100%)',
-    'linear-gradient(155deg, #2d2c2b 0%, #222120 52%, #181716 100%)',
-  ];
-  const palette = dark ? darkMats : lightMats;
-  return palette[idx % palette.length];
+  return lightShades[idx % lightShades.length];
 }
 
 export default function TemplateThumbnail({ template }: TemplateThumbnailProps) {
-  const baseBg = template.background.fill || template.previewColor || '#f5efe6';
+  const baseBg = template.background.fill || template.previewColor || '#f7f4ee';
   const darkBg = isDarkHex(baseBg);
 
   return (
@@ -56,7 +54,7 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
         overflow: 'hidden',
       }}
     >
-      {/* Decorative Shapes & Editorial Rule Lines */}
+      {/* Subtle architectural hairlines */}
       {template.decorations.map((dec) => {
         if (dec.type === 'shape') {
           return (
@@ -72,7 +70,7 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
                 border: dec.stroke ? `1px solid ${dec.stroke}` : undefined,
                 borderRadius: dec.shapeType === 'ellipse' ? '50%' : `${dec.cornerRadius || 0}px`,
                 transform: dec.rotation ? `rotate(${dec.rotation}deg)` : undefined,
-                opacity: dec.opacity ?? 0.8,
+                opacity: dec.opacity ?? 0.5,
                 pointerEvents: 'none',
                 zIndex: 2,
               }}
@@ -100,7 +98,7 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
                 height: `${dec.height || 14}%`,
                 objectFit: 'contain',
                 transform: dec.rotation ? `rotate(${dec.rotation}deg)` : undefined,
-                opacity: dec.opacity ?? 0.9,
+                opacity: dec.opacity ?? 0.85,
                 pointerEvents: 'none',
                 zIndex: 2,
               }}
@@ -110,7 +108,7 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
         return null;
       })}
 
-      {/* Architectural Photographic Slots */}
+      {/* Calibrated Photographic Drop Zones */}
       {template.photoSlots.map((slot, idx) => {
         const normalizedShape: PhotoMaskShape =
           slot.shape === 'ellipse' ? 'circle' : (slot.shape as PhotoMaskShape | undefined) || 'rect';
@@ -119,7 +117,22 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
         const slotBorder =
           slot.borderWidth && slot.borderColor
             ? `1px solid ${slot.borderColor}`
-            : `1px solid ${darkBg ? 'rgba(255,255,255,0.14)' : 'rgba(24,20,16,0.12)'}`;
+            : `1px solid ${darkBg ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.14)'}`;
+
+        const innerIndex = (
+          <span
+            style={{
+              fontSize: 6.5,
+              fontFamily: 'Montserrat, sans-serif',
+              fontWeight: 500,
+              letterSpacing: '0.16em',
+              color: 'rgba(255,255,255,0.34)',
+              userSelect: 'none',
+            }}
+          >
+            {String(idx + 1).padStart(2, '0')}
+          </span>
+        );
 
         if (isPolaroid) {
           return (
@@ -131,9 +144,9 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
                 top: `${slot.y}%`,
                 width: `${slot.width}%`,
                 height: `${slot.height}%`,
-                background: '#faf7f2',
+                background: '#faf8f4',
                 padding: '3% 3% 9% 3%',
-                boxShadow: '0 3px 8px rgba(0,0,0,0.22)',
+                boxShadow: '0 3px 8px rgba(0,0,0,0.24)',
                 transform: slot.rotation ? `rotate(${slot.rotation}deg)` : undefined,
                 zIndex: 1,
                 boxSizing: 'border-box',
@@ -143,10 +156,14 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
                 style={{
                   width: '100%',
                   height: '100%',
-                  background: getStudioMatGradient(baseBg, idx),
-                  border: '1px solid rgba(0,0,0,0.06)',
+                  background: getDarkroomWellFill(false, idx),
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
-              />
+              >
+                {innerIndex}
+              </div>
             </div>
           );
         }
@@ -160,30 +177,24 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
               top: `${slot.y}%`,
               width: `${slot.width}%`,
               height: `${slot.height}%`,
-              background: getStudioMatGradient(baseBg, idx),
+              background: getDarkroomWellFill(darkBg, idx),
               border: slotBorder,
-              boxShadow: slot.shadow ? '0 3px 10px rgba(0,0,0,0.22)' : '0 1px 4px rgba(0,0,0,0.12)',
+              boxShadow: slot.shadow ? '0 3px 10px rgba(0,0,0,0.24)' : '0 1px 3px rgba(0,0,0,0.12)',
               borderRadius: radius,
               transform: slot.rotation ? `rotate(${slot.rotation}deg)` : undefined,
               overflow: 'hidden',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               zIndex: 1,
             }}
           >
-            {/* Subtle museum inner aperture hairline */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: '6%',
-                border: `1px solid ${darkBg ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.34)'}`,
-                borderRadius: radius,
-                pointerEvents: 'none',
-              }}
-            />
+            {innerIndex}
           </div>
         );
       })}
 
-      {/* Editorial Typography Slots */}
+      {/* Editorial Typography Lockups */}
       {template.textSlots.map((slot) => (
         <div
           key={slot.id}
@@ -213,7 +224,7 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
         </div>
       ))}
 
-      {/* Lay-flat book spine crease on panoramic spreads */}
+      {/* Lay-flat book spine crease */}
       {template.isSpread && (
         <div
           style={{
@@ -221,10 +232,10 @@ export default function TemplateThumbnail({ template }: TemplateThumbnailProps) 
             top: 0,
             bottom: 0,
             left: '50%',
-            width: '12px',
+            width: '10px',
             transform: 'translateX(-50%)',
             background:
-              'linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.16) 48%, rgba(255,255,255,0.12) 50%, rgba(0,0,0,0.14) 52%, rgba(0,0,0,0) 100%)',
+              'linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.18) 48%, rgba(255,255,255,0.1) 50%, rgba(0,0,0,0.14) 52%, rgba(0,0,0,0) 100%)',
             pointerEvents: 'none',
             zIndex: 4,
           }}

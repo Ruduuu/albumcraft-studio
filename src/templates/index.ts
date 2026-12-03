@@ -1000,7 +1000,7 @@ const BASE_TEMPLATES: AlbumTemplate[] = [
       { id: 'slot-5', x: 3, y: 50, width: 94, height: 47, cornerRadius: 10, shape: 'rect', label: 'Group Fun' },
     ],
     textSlots: [
-      { id: 'text-1', x: 3, y: 93, width: 94, height: 5, placeholder: 'It\'s Party Time! 🎉', fontFamily: 'Pacifico', fontSize: 18, fontStyle: 'normal', fill: '#e06030', align: 'center' },
+      { id: 'text-1', x: 3, y: 93, width: 94, height: 5, placeholder: 'Golden Celebration', fontFamily: 'Playfair Display', fontSize: 18, fontStyle: 'italic', fill: '#e06030', align: 'center' },
     ],
     background: { fill: '#fff5e0' },
     decorations: [],

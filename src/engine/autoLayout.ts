@@ -20,6 +20,7 @@ import type {
   TemplatePhotoSlot,
 } from '../types/album';
 import { generateId, pctToCanvas } from '../utils/helpers';
+import { createDarkroomSlotDataUrl } from '../utils/maskPaths';
 import { getAssetById, svgToDataUrl } from '../assets/assetLibrary';
 
 // ---------------------------------------------------------------------------
@@ -298,8 +299,45 @@ export function applyTemplateWithPhotos(
   const availablePhotos = [...photos];
   const usedPhotoIds = new Set<string>();
 
-  for (const slot of sortedSlots) {
-    if (availablePhotos.length === 0) break;
+  for (let slotIdx = 0; slotIdx < sortedSlots.length; slotIdx++) {
+    const slot = sortedSlots[slotIdx];
+    const slotX = pctToCanvas(slot.x, canvasWidth);
+    const slotY = pctToCanvas(slot.y, canvasHeight);
+    const slotW = pctToCanvas(slot.width, canvasWidth);
+    const slotH = pctToCanvas(slot.height, canvasHeight);
+
+    if (availablePhotos.length === 0) {
+      if (photos.length === 0) {
+        elements.push({
+          id: generateId(),
+          type: 'image',
+          transform: makeTransform(slotX, slotY, slotW, slotH, slot.rotation ?? 0),
+          src: createDarkroomSlotDataUrl(slotIdx),
+          cropX: 0,
+          cropY: 0,
+          cropWidth: 1,
+          cropHeight: 1,
+          filters: { ...DEFAULT_FILTERS },
+          shadow: slot.shadow
+            ? { enabled: true, color: '#000000', blur: 14, offsetX: 0, offsetY: 6, opacity: 0.28 }
+            : { ...DEFAULT_SHADOW },
+          border:
+            slot.borderWidth && slot.borderWidth > 0
+              ? { enabled: true, color: slot.borderColor || '#ffffff', width: slot.borderWidth, style: 'solid' }
+              : { ...DEFAULT_BORDER },
+          cornerRadius: slot.cornerRadius ?? 0,
+          maskShape: slot.shape === 'ellipse' ? 'circle' : slot.shape || 'rect',
+          locked: false,
+          visible: true,
+          name: slot.label || `Photo ${slotIdx + 1}`,
+          zIndex: zIndex++,
+          flipX: false,
+          flipY: false,
+        });
+        continue;
+      }
+      break;
+    }
 
     // Find the unused photo with the best orientation match for this slot
     let bestIdx = 0;
@@ -316,12 +354,6 @@ export function applyTemplateWithPhotos(
     const photo = availablePhotos[bestIdx];
     usedPhotoIds.add(photo.id);
     availablePhotos.splice(bestIdx, 1);
-
-    // Convert slot percentages to absolute pixel coordinates
-    const slotX = pctToCanvas(slot.x, canvasWidth);
-    const slotY = pctToCanvas(slot.y, canvasHeight);
-    const slotW = pctToCanvas(slot.width, canvasWidth);
-    const slotH = pctToCanvas(slot.height, canvasHeight);
 
     // Calculate crop to fill the slot while maintaining photo aspect ratio
     const photoAr = photo.aspectRatio; // width / height

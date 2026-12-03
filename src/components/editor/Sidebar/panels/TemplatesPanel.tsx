@@ -7,6 +7,7 @@ import { useProjectStore } from '../../../../store/projectStore';
 import { useHistoryStore } from '../../../../store/historyStore';
 import { generateId, pctToCanvas, inchesToPixels } from '../../../../utils/helpers';
 import { getAssetById, svgToDataUrl } from '../../../../assets/assetLibrary';
+import { createDarkroomSlotDataUrl } from '../../../../utils/maskPaths';
 import TemplateThumbnail from '../../TemplateThumbnail';
 
 const CATEGORIES: Array<{ id: string; label: string }> = [
@@ -143,9 +144,7 @@ export default function TemplatesPanel() {
           scaleX: 1,
           scaleY: 1,
         },
-        src: `data:image/svg+xml,${encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><defs><linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8dfd3"/><stop offset="100%" stop-color="#c9bba8"/></linearGradient></defs><rect fill="url(#pbg)" width="400" height="300"/><rect x="14" y="14" width="372" height="272" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.5"/><text x="200" y="150" fill="#5b4e42" font-family="Georgia, serif" font-style="italic" font-size="18" text-anchor="middle" dominant-baseline="middle">Drop Photo Here</text></svg>`
-        )}`,
+        src: createDarkroomSlotDataUrl(i),
         cropX: 0,
         cropY: 0,
         cropWidth: 1,
