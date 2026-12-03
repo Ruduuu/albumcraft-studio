@@ -124,7 +124,7 @@ export default function FramesPanel() {
     }
 
     // No image selected: insert a styled placeholder frame
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect fill="#262626" width="400" height="300"/><text x="200" y="150" fill="#777" font-family="sans-serif" font-size="18" text-anchor="middle" dominant-baseline="middle">Drop Photo Here</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><defs><linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8dfd3"/><stop offset="100%" stop-color="#c9bba8"/></linearGradient></defs><rect fill="url(#pbg)" width="400" height="300"/><text x="200" y="150" fill="#5b4e42" font-family="Georgia, serif" font-style="italic" font-size="18" text-anchor="middle" dominant-baseline="middle">Drop Photo Here</text></svg>`;
     const id = editorStore.addImageElement(
       `data:image/svg+xml,${encodeURIComponent(svg)}`,
       120,

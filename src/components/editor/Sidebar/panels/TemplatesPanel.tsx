@@ -144,7 +144,7 @@ export default function TemplatesPanel() {
           scaleY: 1,
         },
         src: `data:image/svg+xml,${encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect fill="#2a2a2a" width="300" height="200"/><text x="150" y="100" fill="#555" font-size="20" text-anchor="middle" dominant-baseline="middle">Photo ${i + 1}</text></svg>`
+          `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><defs><linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8dfd3"/><stop offset="100%" stop-color="#c9bba8"/></linearGradient></defs><rect fill="url(#pbg)" width="400" height="300"/><rect x="14" y="14" width="372" height="272" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.5"/><text x="200" y="150" fill="#5b4e42" font-family="Georgia, serif" font-style="italic" font-size="18" text-anchor="middle" dominant-baseline="middle">Drop Photo Here</text></svg>`
         )}`,
         cropX: 0,
         cropY: 0,

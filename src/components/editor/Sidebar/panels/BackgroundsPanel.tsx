@@ -3,26 +3,25 @@ import { generateId } from '../../../../utils/helpers';
 import type { BackgroundElement } from '../../../../types/album';
 
 const SOLID_COLORS = [
-  '#000000', '#1a1a1a', '#2d2d2d', '#0d0a1a', '#1a0a0a', '#0a1a0a',
-  '#0a0a1a', '#1a1008', '#ffffff', '#faf8f5', '#f5f0eb', '#fff8f0',
-  '#f0ece8', '#ede8e3', '#e8e3dd', '#ddd8d2',
-  '#8B0000', '#c9a84c', '#1a3a5c', '#0d2d1a',
-  '#4a0d4a', '#2d1b4e', '#3d1515', '#1a0d2d',
+  '#f8f3eb', '#efe5d6', '#fbf3f2', '#eef3ed', '#f1f6fa', '#e9dfd3',
+  '#171311', '#29221d', '#151c24', '#10211c', '#380e16', '#251423',
+  '#ffffff', '#f5f3ef', '#dcd3c6', '#cbbba6', '#b8898d', '#9caf99',
+  '#c5a467', '#c67d63', '#5c1428', '#1d3930', '#420d22', '#0b252b',
 ];
 
 const GRADIENTS = [
-  { label: 'Dark Gold', stops: [{ offset: 0, color: '#0d0905' }, { offset: 1, color: '#3d2d10' }] },
-  { label: 'Luxury Black', stops: [{ offset: 0, color: '#000000' }, { offset: 1, color: '#1a1a1a' }] },
-  { label: 'Royal Purple', stops: [{ offset: 0, color: '#0d0520' }, { offset: 1, color: '#3d1b6e' }] },
-  { label: 'Deep Red', stops: [{ offset: 0, color: '#1a0505' }, { offset: 1, color: '#5c1414' }] },
-  { label: 'Forest', stops: [{ offset: 0, color: '#0a1a0a' }, { offset: 1, color: '#1a3d1a' }] },
-  { label: 'Ocean', stops: [{ offset: 0, color: '#050d1a' }, { offset: 1, color: '#0a2a4a' }] },
-  { label: 'Warm White', stops: [{ offset: 0, color: '#faf5ef' }, { offset: 1, color: '#fff8f2' }] },
-  { label: 'Ivory', stops: [{ offset: 0, color: '#fffff0' }, { offset: 1, color: '#f5f0e8' }] },
-  { label: 'Blush', stops: [{ offset: 0, color: '#fff0f0' }, { offset: 1, color: '#ffe4e8' }] },
-  { label: 'Sage', stops: [{ offset: 0, color: '#f0f4f0' }, { offset: 1, color: '#e4ede4' }] },
-  { label: 'Gold Dust', stops: [{ offset: 0, color: '#1a1008' }, { offset: 0.5, color: '#3d2a0a' }, { offset: 1, color: '#1a1008' }] },
-  { label: 'Maroon Silk', stops: [{ offset: 0, color: '#2d0a0a' }, { offset: 1, color: '#8B0000' }] },
+  { label: 'Warm Linen', stops: [{ offset: 0, color: '#f8f3eb' }, { offset: 1, color: '#eae0d0' }] },
+  { label: 'Espresso Noir', stops: [{ offset: 0, color: '#171311' }, { offset: 1, color: '#2b231d' }] },
+  { label: 'Dusty Rose', stops: [{ offset: 0, color: '#fbf3f2' }, { offset: 1, color: '#f0dddd' }] },
+  { label: 'Velvet Maroon', stops: [{ offset: 0, color: '#380e16' }, { offset: 1, color: '#5c1724' }] },
+  { label: 'Forest Sage', stops: [{ offset: 0, color: '#10211c' }, { offset: 1, color: '#1d3930' }] },
+  { label: 'Olive & Cream', stops: [{ offset: 0, color: '#eff3ed' }, { offset: 1, color: '#dce5d8' }] },
+  { label: 'Terracotta Sand', stops: [{ offset: 0, color: '#f7ede5' }, { offset: 1, color: '#ead5c7' }] },
+  { label: 'Dusk Slate', stops: [{ offset: 0, color: '#151c24' }, { offset: 1, color: '#263442' }] },
+  { label: 'Sky Pastel', stops: [{ offset: 0, color: '#f1f6fa' }, { offset: 1, color: '#dfebf4' }] },
+  { label: 'Plum Silk', stops: [{ offset: 0, color: '#251423' }, { offset: 1, color: '#42223d' }] },
+  { label: 'Turmeric Gold', stops: [{ offset: 0, color: '#fbf4e4' }, { offset: 1, color: '#f3e1bc' }] },
+  { label: 'Midnight Vogue', stops: [{ offset: 0, color: '#111114' }, { offset: 1, color: '#222128' }] },
 ];
 
 export default function BackgroundsPanel() {

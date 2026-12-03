@@ -414,10 +414,18 @@ function TextPropertyPanel({ el }: { el: TextElement }) {
     editorStore.updateElement(el.id, updates as Partial<CanvasElement>);
 
   const fonts = [
-    'Georgia', 'Arial', 'Verdana', 'Times New Roman', 'Trebuchet MS',
-    'Playfair Display', 'Cormorant Garamond', 'Montserrat', 'Raleway',
-    'Dancing Script', 'Great Vibes', 'Cinzel', 'Lato', 'Open Sans',
-    'Roboto', 'EB Garamond', 'Libre Baskerville',
+    'Cormorant Garamond',
+    'Italiana',
+    'Playfair Display',
+    'Cinzel',
+    'Lora',
+    'Great Vibes',
+    'Montserrat',
+    'Plus Jakarta Sans',
+    'Georgia',
+    'Times New Roman',
+    'Arial',
+    'Verdana',
   ];
 
   return (

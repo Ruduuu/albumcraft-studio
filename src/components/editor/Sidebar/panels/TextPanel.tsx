@@ -1,77 +1,87 @@
 import { useEditorStore } from '../../../../store/editorStore';
+import { useHistoryStore } from '../../../../store/historyStore';
 import { Type } from 'lucide-react';
 
 const TEXT_PRESETS = [
   {
-    label: 'Heading',
-    text: 'Wedding Album',
-    fontFamily: 'Playfair Display',
-    fontSize: 60,
+    label: '2026 Editorial Serif',
+    text: 'FOREVER BEGINS',
+    fontFamily: 'Italiana',
+    fontSize: 54,
     fontStyle: 'normal' as const,
-    fill: '#c9a84c',
+    letterSpacing: 4,
+    fill: '#f6efe4',
   },
   {
-    label: 'Couple Names',
-    text: 'John & Jane',
+    label: 'Fine-Art Couple Script',
+    text: 'Aarav & Meera',
+    fontFamily: 'Great Vibes',
+    fontSize: 58,
+    fontStyle: 'normal' as const,
+    letterSpacing: 1,
+    fill: '#c5a467',
+  },
+  {
+    label: 'Luxury Monograph',
+    text: 'The Wedding Story',
     fontFamily: 'Cormorant Garamond',
-    fontSize: 48,
+    fontSize: 44,
     fontStyle: 'italic' as const,
+    letterSpacing: 1,
     fill: '#ffffff',
   },
   {
-    label: 'Date',
-    text: 'November 29, 2026',
-    fontFamily: 'Georgia',
-    fontSize: 20,
-    fontStyle: 'normal' as const,
-    fill: '#a08050',
+    label: 'Vogue Masthead',
+    text: 'COLLECTION 2026',
+    fontFamily: 'Cinzel',
+    fontSize: 36,
+    fontStyle: 'bold' as const,
+    letterSpacing: 6,
+    fill: '#c5a467',
   },
   {
-    label: 'Caption',
-    text: 'A beautiful moment captured forever',
-    fontFamily: 'Georgia',
+    label: 'Minimalist Date Stamp',
+    text: '14  •  NOVEMBER  •  2026',
+    fontFamily: 'Montserrat',
     fontSize: 16,
-    fontStyle: 'italic' as const,
-    fill: '#d0d0d0',
+    fontStyle: 'normal' as const,
+    letterSpacing: 4,
+    fill: '#d6ccc2',
   },
   {
-    label: 'Quote',
-    text: '"Love is a journey, not a destination"',
-    fontFamily: 'Cormorant Garamond',
-    fontSize: 22,
-    fontStyle: 'italic' as const,
-    fill: '#c9a84c',
-  },
-  {
-    label: 'Venue',
-    text: 'Grand Palace, Mumbai',
-    fontFamily: 'Raleway',
+    label: 'Editorial Caption',
+    text: 'Golden hour memories in Udaipur',
+    fontFamily: 'Lora',
     fontSize: 18,
-    fontStyle: 'normal' as const,
-    fill: '#a0a0a0',
+    fontStyle: 'italic' as const,
+    letterSpacing: 0,
+    fill: '#e3dcd3',
   },
   {
-    label: 'Subheading',
-    text: 'Forever & Always',
-    fontFamily: 'Raleway',
+    label: 'Modern Sans Title',
+    text: 'CHAPTER ONE',
+    fontFamily: 'Plus Jakarta Sans',
     fontSize: 28,
-    fontStyle: 'normal' as const,
+    fontStyle: 'bold' as const,
+    letterSpacing: 3,
     fill: '#ffffff',
   },
   {
-    label: 'Body Text',
-    text: 'The beginning of a beautiful journey together...',
-    fontFamily: 'Georgia',
-    fontSize: 14,
+    label: 'Classic Serif Headline',
+    text: 'Timeless Moments',
+    fontFamily: 'Playfair Display',
+    fontSize: 42,
     fontStyle: 'normal' as const,
-    fill: '#c0c0c0',
+    letterSpacing: 0,
+    fill: '#f3e5c8',
   },
 ];
 
 export default function TextPanel() {
   const editorStore = useEditorStore();
+  const historyStore = useHistoryStore();
 
-  const addText = (preset?: typeof TEXT_PRESETS[0]) => {
+  const addText = (preset?: (typeof TEXT_PRESETS)[0]) => {
     const id = editorStore.addTextElement(
       preset?.text || 'Double-click to edit',
       100,
@@ -82,14 +92,17 @@ export default function TextPanel() {
         fontFamily: preset.fontFamily,
         fontSize: preset.fontSize,
         fontStyle: preset.fontStyle,
+        letterSpacing: preset.letterSpacing,
         fill: preset.fill,
-      } as any);
+      } as never);
+    }
+    if (editorStore.currentPageData) {
+      historyStore.pushHistory(editorStore.currentPageData, `Add text: ${preset?.label || 'Text Box'}`);
     }
   };
 
   return (
     <div style={{ padding: 10, overflowY: 'auto', height: '100%' }}>
-      {/* Add basic text */}
       <button
         className="btn-primary"
         onClick={() => addText()}
@@ -98,9 +111,9 @@ export default function TextPanel() {
         <Type size={14} /> Add Text Box
       </button>
 
-      <div className="sidebar-label">Text Style Presets</div>
+      <div className="sidebar-label">2026 Editorial Typography</div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {TEXT_PRESETS.map((preset) => (
           <button
             key={preset.label}
@@ -116,7 +129,7 @@ export default function TextPanel() {
               transition: 'border-color 0.15s, background 0.15s',
               display: 'flex',
               flexDirection: 'column',
-              gap: 2,
+              gap: 3,
             }}
             onMouseEnter={(e) => {
               (e.currentTarget as HTMLElement).style.borderColor = 'var(--accent-primary)';
@@ -130,11 +143,11 @@ export default function TextPanel() {
             <span
               style={{
                 fontFamily: preset.fontFamily,
-                fontSize: Math.min(preset.fontSize / 3, 18),
-                color: preset.fill !== '#ffffff' && preset.fill !== '#d0d0d0' && preset.fill !== '#c0c0c0' && preset.fill !== '#a0a0a0'
-                  ? preset.fill
-                  : 'var(--text-primary)',
+                fontSize: Math.min(preset.fontSize / 2.6, 20),
+                color: preset.fill,
                 fontStyle: preset.fontStyle === 'italic' ? 'italic' : 'normal',
+                fontWeight: preset.fontStyle === 'bold' ? 700 : 400,
+                letterSpacing: `${Math.min(preset.letterSpacing, 3)}px`,
                 lineHeight: 1.3,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -143,8 +156,8 @@ export default function TextPanel() {
             >
               {preset.text}
             </span>
-            <span style={{ fontSize: 9, color: 'var(--text-muted)', fontFamily: 'system-ui' }}>
-              {preset.label} · {preset.fontFamily} · {preset.fontSize}px
+            <span style={{ fontSize: 9, color: 'var(--text-muted)', fontFamily: 'Plus Jakarta Sans, system-ui' }}>
+              {preset.label} · {preset.fontFamily}
             </span>
           </button>
         ))}
@@ -160,7 +173,7 @@ export default function TextPanel() {
           color: 'var(--text-muted)',
         }}
       >
-        💡 Double-click any text on canvas to edit it in-place. Use the Properties panel to change font, size and color.
+        All 8 Fontsource editorial fonts are bundled offline for crisp 300 DPI PDF/image export.
       </div>
     </div>
   );
