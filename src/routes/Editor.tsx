@@ -23,6 +23,7 @@ import {
   Frame,
   Sparkles,
   Sticker,
+  Bot,
 } from 'lucide-react';
 
 import TemplatesPanel from '../components/editor/Sidebar/panels/TemplatesPanel';
@@ -34,16 +35,18 @@ import TextPanel from '../components/editor/Sidebar/panels/TextPanel';
 import FramesPanel from '../components/editor/Sidebar/panels/FramesPanel';
 import ElementsPanel from '../components/editor/Sidebar/panels/ElementsPanel';
 import StickersPanel from '../components/editor/Sidebar/panels/StickersPanel';
+import AssistantPanel from '../components/editor/Sidebar/panels/AssistantPanel';
 
 const SIDEBAR_TABS: Array<{ id: SidebarPanel; label: string; icon: React.ReactNode }> = [
   { id: 'templates', label: 'Templates', icon: <LayoutGrid size={16} /> },
   { id: 'photos', label: 'Photos', icon: <Camera size={16} /> },
   { id: 'backgrounds', label: 'BG', icon: <Palette size={16} /> },
   { id: 'frames', label: 'Frames', icon: <Frame size={16} /> },
-  { id: 'elements', label: 'Elements', icon: <Sparkles size={16} /> },
+  { id: 'elements', label: 'Assets', icon: <Sparkles size={16} /> },
   { id: 'text', label: 'Text', icon: <FileText size={16} /> },
   { id: 'stickers', label: 'Stickers', icon: <Sticker size={16} /> },
   { id: 'shapes', label: 'Shapes', icon: <Square size={16} /> },
+  { id: 'assistant', label: 'AI Bot', icon: <Bot size={16} /> },
   { id: 'layers', label: 'Layers', icon: <Layers size={16} /> },
 ];
 
@@ -197,6 +200,7 @@ export default function Editor() {
             {activePanel === 'text' && <TextPanel />}
             {activePanel === 'stickers' && <StickersPanel />}
             {activePanel === 'shapes' && <ShapesPanel />}
+            {activePanel === 'assistant' && <AssistantPanel />}
             {activePanel === 'layers' && <LayersPanel />}
           </div>
         </div>

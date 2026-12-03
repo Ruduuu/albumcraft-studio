@@ -228,8 +228,11 @@ export interface TemplateDecoration {
   strokeWidth?: number;
   opacity?: number;
   rotation?: number;
+  cornerRadius?: number;
   shapeType?: ShapeType;
   svgPath?: string;
+  svgMarkup?: string;
+  assetId?: string;
 }
 
 export interface AlbumTemplate {
@@ -334,4 +337,5 @@ export type SidebarPanel =
   | 'text'
   | 'stickers'
   | 'shapes'
+  | 'assistant'
   | 'layers';

@@ -20,6 +20,7 @@ import type {
   TemplatePhotoSlot,
 } from '../types/album';
 import { generateId, pctToCanvas } from '../utils/helpers';
+import { getAssetById, svgToDataUrl } from '../assets/assetLibrary';
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -232,12 +233,41 @@ export function applyTemplateWithPhotos(
   };
   elements.push(backgroundElement);
 
-  // ── 2. Decoration / shape elements ────────────────────────────────────────
+  // ── 2. Decoration / shape / ornament elements ─────────────────────────────
   for (const dec of template.decorations) {
     const decX = pctToCanvas(dec.x, canvasWidth);
     const decY = pctToCanvas(dec.y, canvasHeight);
     const decW = dec.width !== undefined ? pctToCanvas(dec.width, canvasWidth) : 50;
     const decH = dec.height !== undefined ? pctToCanvas(dec.height, canvasHeight) : 50;
+
+    if (dec.type === 'ornament') {
+      const asset = dec.assetId ? getAssetById(dec.assetId) : undefined;
+      const svg = dec.svgMarkup || asset?.svg;
+      if (svg) {
+        const ornEl: ImageElement = {
+          id: generateId(),
+          type: 'image',
+          transform: makeTransform(decX, decY, decW, decH, dec.rotation ?? 0),
+          src: svgToDataUrl(svg),
+          cropX: 0,
+          cropY: 0,
+          cropWidth: 1,
+          cropHeight: 1,
+          filters: { ...DEFAULT_FILTERS, opacity: dec.opacity ?? 0.92 },
+          shadow: { ...DEFAULT_SHADOW },
+          border: { ...DEFAULT_BORDER },
+          cornerRadius: 0,
+          locked: false,
+          visible: true,
+          name: asset?.name || `Ornament-${dec.id}`,
+          zIndex: zIndex + 10,
+          flipX: false,
+          flipY: false,
+        };
+        elements.push(ornEl);
+      }
+      continue;
+    }
 
     const shapeEl: ShapeElement = {
       id: generateId(),
@@ -249,7 +279,7 @@ export function applyTemplateWithPhotos(
       strokeWidth: dec.strokeWidth ?? 1,
       opacity: dec.opacity ?? 1,
       shadow: { ...DEFAULT_SHADOW },
-      cornerRadius: 0,
+      cornerRadius: dec.cornerRadius ?? 0,
       locked: false,
       visible: true,
       name: `Decoration-${dec.id}`,
@@ -318,10 +348,10 @@ export function applyTemplateWithPhotos(
       transform: makeTransform(slotX, slotY, slotW, slotH, slot.rotation ?? 0),
       src: photo.dataUrl,
       originalSrc: photo.path,
-      cropX,
-      cropY,
-      cropWidth: cropW,
-      cropHeight: cropH,
+      cropX: photo.width > 0 ? cropX / photo.width : 0,
+      cropY: photo.height > 0 ? cropY / photo.height : 0,
+      cropWidth: photo.width > 0 ? cropW / photo.width : 1,
+      cropHeight: photo.height > 0 ? cropH / photo.height : 1,
       filters: { ...DEFAULT_FILTERS },
       shadow: { ...DEFAULT_SHADOW },
       border: { ...DEFAULT_BORDER },

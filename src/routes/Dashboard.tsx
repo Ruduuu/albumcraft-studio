@@ -12,6 +12,7 @@ import { useEditorStore } from '../store/editorStore';
 import { useHistoryStore } from '../store/historyStore';
 import { getAllTemplates } from '../templates/index';
 import { applyTemplateWithPhotos } from '../engine/autoLayout';
+import TemplateThumbnail from '../components/editor/TemplateThumbnail';
 import {
   ALBUM_SIZE_PRESETS, CATEGORY_NAMES, formatDate,
   inchesToPixels, generateId,
@@ -944,28 +945,7 @@ export default function Dashboard() {
                 className="template-card"
                 onClick={() => { setPreSelectedTemplate(template); setShowCreate(true); }}
               >
-                <div
-                  style={{
-                    background: template.previewColor,
-                    aspectRatio: '3/2',
-                    position: 'relative',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {template.photoSlots.map((slot) => (
-                    <div
-                      key={slot.id}
-                      style={{
-                        position: 'absolute',
-                        left: `${slot.x}%`, top: `${slot.y}%`,
-                        width: `${slot.width}%`, height: `${slot.height}%`,
-                        background: 'rgba(255,255,255,0.1)',
-                        border: '1px solid rgba(201,168,76,0.3)',
-                        borderRadius: `${(slot.cornerRadius || 0) / 10}%`,
-                      }}
-                    />
-                  ))}
-                </div>
+                <TemplateThumbnail template={template} />
                 <div style={{ padding: '6px 8px 8px' }}>
                   <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {template.name}

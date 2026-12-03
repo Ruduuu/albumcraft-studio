@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { getAllTemplates, getTemplatesByCategory, getTemplateById } from '../src/templates/index';
 import { generateAutoLayout, sortPhotosForLayout, selectBestTemplate } from '../src/engine/autoLayout';
 import { getExportDimensions, validateExportOptions } from '../src/engine/exportEngine';
+import { ALL_ASSETS, searchAssets } from '../src/assets/assetLibrary';
+import { generateProceduralAsset, sanitizeSvg } from '../src/engine/promptAssetEngine';
 import { inchesToPixels, mmToPixels, checkPrintResolution, CATEGORY_NAMES, ALBUM_SIZE_PRESETS } from '../src/utils/helpers';
 import type { AlbumCategory, AlbumProject, PhotoItem } from '../src/types/album';
 
@@ -108,6 +110,36 @@ export async function runCoreTests(): Promise<void> {
     mockProject
   );
   assert.ok(badErrors.length >= 3, `Expected >= 3 invalid export errors, got ${badErrors.length}`);
+
+  // 5. Asset Library & Search Verification
+  assert.ok(ALL_ASSETS.length >= 45, `Expected >= 45 assets, got ${ALL_ASSETS.length}`);
+  assert.ok(searchAssets('mandala').length >= 1, 'Search for mandala failed');
+  assert.ok(searchAssets('floral').length >= 2, 'Search for floral failed');
+  assert.ok(searchAssets('birthday').length >= 3, 'Search for birthday failed');
+
+  // 6. Procedural Prompt-to-Asset Verification
+  const p1 = generateProceduralAsset('Royal crimson & gold mandala');
+  assert.ok(p1.svg.includes('<svg') && p1.svg.includes('</svg>'));
+  const p2 = generateProceduralAsset('Blush pink floral bouquet');
+  assert.ok(p2.svg.includes('<svg'));
+  assert.equal(sanitizeSvg('<svg><script>alert(1)</script><circle/></svg>')?.includes('<script>'), false);
+
+  // 7. Canva-style Template Enrichment & Normalized Crop Verification
+  assert.ok(templates.every((t) => t.decorations.length > 0 && Boolean(t.background.gradient)), 'All templates should have colorful gradients and decorations');
+  const firstAutoPage = generateAutoLayout(samplePhotos, mockProject, templates, {
+    style: 'balanced',
+    photosPerPage: 2,
+    gap: 2,
+    coverStyle: 'single',
+    endStyle: 'collage',
+  })[0];
+  const imgEls = firstAutoPage.elements.filter((e) => e.type === 'image');
+  for (const img of imgEls) {
+    if (img.type === 'image') {
+      assert.ok(img.cropWidth > 0 && img.cropWidth <= 1, `Expected normalized cropWidth (0..1], got ${img.cropWidth}`);
+      assert.ok(img.cropHeight > 0 && img.cropHeight <= 1, `Expected normalized cropHeight (0..1], got ${img.cropHeight}`);
+    }
+  }
 
   console.log('ALL CORE ENGINE TESTS PASSED!');
 }

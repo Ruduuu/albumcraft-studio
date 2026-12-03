@@ -1,11 +1,13 @@
 import { useState, useMemo } from 'react';
-import { Search, Image } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { getAllTemplates } from '../../../../templates/index';
 import type { AlbumTemplate, CanvasElement, ImageElement, TextElement, BackgroundElement, ShapeElement } from '../../../../types/album';
 import { useEditorStore } from '../../../../store/editorStore';
 import { useProjectStore } from '../../../../store/projectStore';
 import { useHistoryStore } from '../../../../store/historyStore';
 import { generateId, pctToCanvas, inchesToPixels } from '../../../../utils/helpers';
+import { getAssetById, svgToDataUrl } from '../../../../assets/assetLibrary';
+import TemplateThumbnail from '../../TemplateThumbnail';
 
 const CATEGORIES: Array<{ id: string; label: string }> = [
   { id: 'all', label: 'All' },
@@ -48,52 +50,7 @@ function TemplatePreviewCard({
       onClick={() => onApply(template)}
       title={`Apply: ${template.name}`}
     >
-      {/* Visual preview */}
-      <div
-        style={{
-          background: template.previewColor,
-          aspectRatio: '3/2',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Photo slot overlays */}
-        {template.photoSlots.map((slot) => (
-          <div
-            key={slot.id}
-            style={{
-              position: 'absolute',
-              left: `${slot.x}%`,
-              top: `${slot.y}%`,
-              width: `${slot.width}%`,
-              height: `${slot.height}%`,
-              background: 'rgba(255,255,255,0.1)',
-              border: '1px solid rgba(201,168,76,0.4)',
-              borderRadius: `${(slot.cornerRadius || 0) / 10}%`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Image size={8} color="rgba(201,168,76,0.6)" />
-          </div>
-        ))}
-        {/* Text slot overlays */}
-        {template.textSlots.map((slot) => (
-          <div
-            key={slot.id}
-            style={{
-              position: 'absolute',
-              left: `${slot.x}%`,
-              top: `${slot.y}%`,
-              width: `${slot.width}%`,
-              height: `${slot.height}%`,
-              background: 'rgba(255,255,255,0.08)',
-              borderBottom: '1px solid rgba(255,255,255,0.15)',
-            }}
-          />
-        ))}
-      </div>
+      <TemplateThumbnail template={template} />
       {/* Info */}
       <div style={{ padding: '6px 8px' }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -265,12 +222,46 @@ export default function TemplatesPanel() {
           strokeWidth: dec.strokeWidth || 0,
           opacity: dec.opacity ?? 1,
           shadow: { enabled: false, color: '#000', blur: 0, offsetX: 0, offsetY: 0, opacity: 0 },
-          cornerRadius: 0,
+          cornerRadius: dec.cornerRadius || 0,
           locked: false,
           visible: true,
           zIndex: template.photoSlots.length + template.textSlots.length + i + 1,
         };
         newElements.push(shapeEl);
+      } else if (dec.type === 'ornament') {
+        const asset = dec.assetId ? getAssetById(dec.assetId) : undefined;
+        const svg = dec.svgMarkup || asset?.svg;
+        if (svg) {
+          const ornEl: ImageElement = {
+            id: generateId(),
+            type: 'image',
+            name: asset?.name || `Ornament ${i + 1}`,
+            transform: {
+              x: pctToCanvas(dec.x, canvasW),
+              y: pctToCanvas(dec.y, canvasH),
+              width: pctToCanvas(dec.width || 16, canvasW),
+              height: pctToCanvas(dec.height || 16, canvasH),
+              rotation: dec.rotation || 0,
+              scaleX: 1,
+              scaleY: 1,
+            },
+            src: svgToDataUrl(svg),
+            cropX: 0,
+            cropY: 0,
+            cropWidth: 1,
+            cropHeight: 1,
+            filters: { brightness: 0, contrast: 0, saturation: 0, hue: 0, blur: 0, opacity: dec.opacity ?? 0.92 },
+            shadow: { enabled: false, color: '#000', blur: 0, offsetX: 0, offsetY: 0, opacity: 0 },
+            border: { enabled: false, color: '#fff', width: 0, style: 'solid' },
+            cornerRadius: 0,
+            locked: false,
+            visible: true,
+            zIndex: template.photoSlots.length + template.textSlots.length + i + 10,
+            flipX: false,
+            flipY: false,
+          };
+          newElements.push(ornEl);
+        }
       }
     });
 

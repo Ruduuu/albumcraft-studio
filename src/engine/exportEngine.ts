@@ -515,6 +515,16 @@ export async function renderPageOffscreen(
       try {
         const img = await getImage(el.src);
         const t = el.transform;
+        const crop =
+          el.cropX > 0 || el.cropY > 0 || el.cropWidth < 1 || el.cropHeight < 1
+            ? {
+                x: el.cropX * img.naturalWidth,
+                y: el.cropY * img.naturalHeight,
+                width: Math.max(1, el.cropWidth * img.naturalWidth),
+                height: Math.max(1, el.cropHeight * img.naturalHeight),
+              }
+            : undefined;
+
         const konvaImg = new Konva.Image({
           x: (t.x + bleedPx / scaleFactor) * scaleFactor,
           y: (t.y + bleedPx / scaleFactor) * scaleFactor,
@@ -523,13 +533,10 @@ export async function renderPageOffscreen(
           rotation: t.rotation,
           scaleX: el.flipX ? -t.scaleX : t.scaleX,
           scaleY: el.flipY ? -t.scaleY : t.scaleY,
+          offsetX: el.flipX ? t.width * scaleFactor : 0,
+          offsetY: el.flipY ? t.height * scaleFactor : 0,
           image: img,
-          crop: {
-            x: el.cropX,
-            y: el.cropY,
-            width: el.cropWidth || img.naturalWidth,
-            height: el.cropHeight || img.naturalHeight,
-          },
+          crop,
           opacity: el.filters.opacity,
           cornerRadius: el.cornerRadius * scaleFactor,
         });
